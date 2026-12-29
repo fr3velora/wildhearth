@@ -1,0 +1,9 @@
+# Godot (dihasilkan otomatis saat extract/import, jangan di-commit)
+.godot/
+.import/
+
+# Build output
+build/
+*.apk
+*.aab
+debug.keystore

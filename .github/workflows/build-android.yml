@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+env:
+  GODOT_VERSION: 4.3
+
 permissions:
   contents: write
 
@@ -24,6 +27,11 @@ jobs:
 
       - name: Extract project from app.zip
         run: unzip -o app.zip -d .
+
+      - name: Move export templates to the path Godot expects
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
 
       - name: Generate a debug keystore
         run: |

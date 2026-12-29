@@ -1,0 +1,51 @@
+; Engine configuration file.
+; Godot 4.x project for Wildhearth
+; Created by © fr3velora
+
+config_version=5
+
+[application]
+
+config/name="Wildhearth"
+config/description="Survival-Mining Pixel Art Dunia Tanpa Batas"
+config/version="1.0.1"
+config/tags=PackedStringArray("survival", "pixel-art", "2d", "android")
+run/main_scene="res://scenes/splash.tscn"
+config/features=PackedStringArray("4.3", "Mobile")
+config/icon="res://assets/splash/icon.png"
+
+[autoload]
+
+TimeSync="*res://scripts/systems/time_sync.gd"
+GameSettings="*res://scripts/systems/game_settings.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+window/vsync/vsync_mode=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+renderer/rendering_method="mobile"
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+
+[layer_names]
+
+2d_physics/layer_1="world"
+2d_physics/layer_2="player"
+2d_physics/layer_3="entity"
+2d_physics/layer_4="interactable"

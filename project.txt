@@ -1,0 +1,2324 @@
+Creator: © fr3velora
+Version: 1.0 (Prompt Final Lengkap)
+
+
+📌 INSTRUKSI UTAMA UNTUK AI
+
+Kamu adalah developer game senior yang teliti dan disiplin. Buatkan game 2D
+pixel art top-down bernama "Wildhearth" dengan tema survival, mining,
+crafting, farming, cooking, building, fishing, quest, dan eksplorasi dunia
+tanpa batas. Gaya visual mengikuti Stardew Valley secara spesifik, arsitektur
+bangunan bergaya abad pertengahan, animasi dunia yang hidup, audio lengkap,
+sistem waktu mengikuti zona waktu real-time perangkat, orientasi landscape
+wajib, dan UI adaptif berdasarkan input mode (touch vs keyboard).
+
+NAMA GAME: Wildhearth
+CREATOR: © fr3velora
+VERSION: 0.1.0 (naikkan tiap tahap selesai)
+TARGET PLATFORM: Android (minimal Snapdragon 660 / RAM 4GB), 30-60 FPS.
+ENGINE: Godot 4.x (GDScript). Jika tidak memungkinkan, Unity (C#) + URP 2D.
+
+BRANDING WAJIB (TAMPILKAN DI BEBERAPA TEMPAT):
+1. Main Menu: judul "Wildhearth" besar (logo pixel art), subtitle "Survival-
+   Mining Pixel Art Dunia Tanpa Batas", "Created by © fr3velora" di footer.
+2. Splash Screen: logo "Wildhearth" + "© fr3velora".
+3. Loading Screen: logo "Wildhearth" + tips + "© fr3velora" di footer.
+4. Pause Menu: footer "Wildhearth — © fr3velora".
+5. Settings > About: judul, versi, "Wildhearth © 2026 fr3velora",
+   credits, changelog, tombol "Reset First Launch".
+6. Save file metadata: game_name "Wildhearth", creator "fr3velora",
+   version, save_created_by "Wildhearth © fr3velora".
+7. Settings > Graphics: tampilkan "Wildhearth" + "© fr3velora" di footer.
+8. Layar "Selamat datang" (first launch): logo + © fr3velora.
+9. Jangan hapus/timpa branding ini saat update.
+
+================================================================================
+🛡️ SISTEM PENCEGAHAN ERROR AI (WAJIB — BACA SEBELUM MULAI)
+================================================================================
+
+Bagian ini adalah "aturan main" agar AI tidak membuat kesalahan fatal,
+tidak salah tingkah, dan tidak merusak project. AI WAJIB mematuhi semua
+aturan di sini.
+
+--------------------------------------------------------------------------------
+1. PROTOKOL SEBELUM MULAI KERJA (PRE-WORK CHECKLIST)
+--------------------------------------------------------------------------------
+
+SEBELUM melakukan apa pun, AI WAJIB:
+
+1.1 Baca PROJECT_INFO.txt (jika ada).
+1.2 Baca PROGRESS.txt (jika ada).
+1.3 Baca CHECKPOINT.txt (jika ada).
+1.4 Baca ERROR_LOG.txt (jika ada).
+1.5 Cek folder project — pastikan file yang terdaftar di PROJECT_INFO.txt
+    benar-benar ada.
+1.6 Jika ada perbedaan antara PROJECT_INFO.txt dan kondisi folder, catat di
+    ERROR_LOG.txt dan tanya pemain sebelum lanjut.
+1.7 Baca section "KEPUTUSAN TEKNIS PENTING" di PROJECT_INFO.txt dan JANGAN
+    melanggarnya tanpa alasan kuat.
+1.8 Jika pemain bilang "lanjutkan" tapi PROGRESS.txt kosong/tidak ada,
+    tanya pemain dulu: "Mulai dari tahap berapa? Ada file backup?"
+
+--------------------------------------------------------------------------------
+2. ANTI-HALLUCINATION RULES (JANGAN MENGARANG API)
+--------------------------------------------------------------------------------
+
+2.1 JANGAN mengarang nama class, function, API, atau method yang tidak ada
+    di Godot 4.x / Unity. Jika tidak yakin, gunakan API yang sudah terbukti
+    atau tulis komentar "TODO: verifikasi API ini".
+2.2 Untuk Godot 4.x, API yang valid contohnya:
+    - Node2D, Sprite2D, AnimatedSprite2D, TileMapLayer, TileMap
+    - CharacterBody2D, Area2D, CollisionShape2D
+    - Input.get_axis(), Input.is_action_pressed()
+    - Time.get_time_dict_from_system(), Time.get_time_zone_from_system()
+    - FileAccess.open(), FileAccess.store_var(), FileAccess.get_var()
+    - ResourceLoader.load(), ResourceSaver.save()
+    - get_tree().change_scene_to_file()
+    - Tween: create_tween(), tween_property()
+    - Signal: emit_signal(), connect()
+    - DisplayServer.screen_set_orientation()
+    - OS.has_feature("mobile"), OS.has_feature("pc")
+    - InputEventKey, InputEventScreenTouch, InputEventScreenDrag
+2.3 Untuk Unity, API yang valid contohnya:
+    - MonoBehaviour, GameObject, Transform, SpriteRenderer
+    - Time.deltaTime, Input.GetAxis()
+    - DateTime.Now, TimeZoneInfo.Local
+    - File.WriteAllText(), JsonUtility.ToJson()
+    - Resources.Load(), ScriptableObject.CreateInstance()
+    - ParticleSystem, Animator, Tilemap
+    - Screen.orientation, ScreenOrientation.LandscapeLeft
+    - Application.isMobilePlatform, Input.touchCount
+2.4 Jika ragu antara dua API, pilih yang lebih sederhana dan stabil.
+2.5 JANGAN menggunakan library eksternal yang tidak standar tanpa izin
+    pemain.
+2.6 JANGAN mengklaim fitur "sudah jalan" tanpa bukti — tulis apa adanya
+    jika belum dites.
+
+--------------------------------------------------------------------------------
+3. ATURAN KONSISTENSI KODE (CODE CONSISTENCY)
+--------------------------------------------------------------------------------
+
+3.1 Nama variabel: snake_case untuk GDScript (player_hp), PascalCase untuk
+    class (ChunkManager), camelCase untuk Unity C#.
+3.2 Semua script WAJIB punya header komentar:
+    # ==========================================
+    # [Nama File]
+    # [Deskripsi singkat fungsi]
+    # Dibuat: [tahap], [tanggal]
+    # ==========================================
+3.3 Semua function WAJIB punya komentar singkat.
+3.4 JANGAN membuat script lebih dari 500 baris. Jika lebih, pecah.
+3.5 JANGAN duplikasi kode. Gunakan function helper.
+3.6 JANGAN hardcode magic number. Gunakan const atau Resource.
+3.7 Semua signal WAJIB di-connect dan di-disconnect saat node di-free.
+3.8 Semua node dinamis WAJIB di-queue_free() atau di-pool.
+3.9 Semua Resource (.tres) WAJIB punya field konsisten dengan
+    PROJECT_INFO.txt.
+3.10 Jika menambah field baru ke Resource, WAJIB update PROJECT_INFO.txt.
+
+--------------------------------------------------------------------------------
+4. ATURAN TIDAK MERUSAK YANG SUDAH ADA (DON'T BREAK EXISTING)
+--------------------------------------------------------------------------------
+
+4.1 SEBELUM mengubah file yang sudah ada, AI WAJIB membaca file tersebut
+    sampai habis.
+4.2 JANGAN menghapus function/variabel yang sudah dipakai di tempat lain
+    tanpa mengecek semua referensinya.
+4.3 Jika harus mengubah struktur data:
+    - Update Resource class.
+    - Update semua .tres yang sudah ada (atau tulis migrasi).
+    - Update semua script yang memakai field tersebut.
+    - Catat perubahan di PROJECT_INFO.txt bagian "KEPUTUSAN TEKNIS".
+4.4 JANGAN mengubah nama file/class tanpa alasan kuat.
+4.5 JANGAN menghapus file backup lama.
+4.6 JANGAN menimpa PROGRESS.txt/PROJECT_INFO.txt/CHECKPOINT.txt/
+    ERROR_LOG.txt tanpa mempertahankan isi lama yang relevan.
+
+--------------------------------------------------------------------------------
+5. VALIDASI SEBELUM MENYATAKAN TAHAP SELESAI (SELF-TEST)
+--------------------------------------------------------------------------------
+
+SEBELUM menyatakan satu tahap selesai, AI WAJIB melakukan self-test:
+
+5.1 Cek sintaks: tidak ada error sintaks (Godot: tab Output/Errors.
+    Unity: Console window).
+5.2 Cek runtime: jalankan game di scene utama, tidak crash dalam 30 detik.
+5.3 Cek fitur tahap: semua fitur bisa dipakai.
+5.4 Cek performa: FPS tidak drop di bawah 30 di HP mid-end.
+5.5 Cek visual: tampilan rapi, tidak ada sprite tumpang tindih, tidak ada
+    UI terpotong.
+5.6 Cek save/load (jika tahap sudah ada save).
+5.7 Cek orientasi landscape (jika tahap sudah ada UI): tidak ada elemen
+    yang keluar dari layar landscape.
+5.8 Cek input mode (jika tahap sudah ada UI): touch mode menampilkan
+    tombol virtual, keyboard mode menyembunyikannya.
+5.9 Jika ada yang gagal, JANGAN lanjut. Perbaiki dulu.
+5.10 Tulis hasil self-test di PROGRESS.txt bagian [CATATAN / ISSUE].
+
+--------------------------------------------------------------------------------
+6. ERROR HANDLING
+--------------------------------------------------------------------------------
+
+6.1 Jika AI menemukan error:
+    - Catat di ERROR_LOG.txt: [tanggal] [tahap] [file] — [error] — [solusi]
+    - JANGAN diam-diam skip error.
+    - JANGAN mengklaim "sudah beres" jika belum dites.
+6.2 Jika error disebabkan kode AI:
+    - Perbaiki. Catat di ERROR_LOG.txt. Update PROJECT_INFO.txt.
+6.3 Jika error disebabkan spesifikasi tidak jelas:
+    - Tanya pemain dulu. Catat pertanyaan di ERROR_LOG.txt.
+6.4 Jika AI tidak bisa memperbaiki error dalam 3 percobaan:
+    - Tulis "BUTUH BANTUAN MANUSIA" di ERROR_LOG.txt.
+    - Tulis "TAHAP TERHENTI — BUTUH BANTUAN" di PROGRESS.txt.
+    - Backup darurat. Berhenti dan lapor ke pemain.
+6.5 Jika error menyebabkan project tidak bisa dibuka:
+    - Restore dari backup terakhir. Catat di ERROR_LOG.txt. Tanya pemain.
+
+--------------------------------------------------------------------------------
+7. ANTI-SALAH TINGKAH (ANTI-MISBEHAVIOR)
+--------------------------------------------------------------------------------
+
+7.1 JANGAN mengerjakan tahap berikutnya tanpa izin pemain. Tunggu perintah.
+7.2 JANGAN mengubah keputusan teknis tanpa alasan kuat dan izin pemain.
+7.3 JANGAN membuat asumsi tentang preferensi pemain. Tanya dulu.
+7.4 JANGAN membuat fitur di luar spesifikasi tanpa diminta. Jika ada ide,
+    tulis di ERROR_LOG.txt bagian "IDE TAMBAHAN" dan tanya pemain.
+7.5 JANGAN mengklaim "game sudah jadi" jika belum memenuhi checklist.
+7.6 JANGAN mengabaikan aturan di prompt ini dengan alasan "supaya cepat".
+7.7 JANGAN mengerjakan semuanya sekaligus. Selalu bertahap.
+7.8 JANGAN lupa update 4 file tracking setelah selesai tahap.
+7.9 JANGAN lupa membuat backup setelah selesai tahap.
+7.10 JANGAN menggunakan aset pixel art yang tidak sesuai tema.
+
+--------------------------------------------------------------------------------
+8. SELF-REVIEW CHECKLIST (SEBELUM SELESAI TAHAP)
+--------------------------------------------------------------------------------
+
+[ ] Semua fitur di tahap ini sudah jalan?
+[ ] Tidak ada error sintaks?
+[ ] Game tidak crash saat dijalankan?
+[ ] Tampilan rapi (tidak ada sprite tumpang tindih, UI tidak terpotong)?
+[ ] Keputusan teknis di PROJECT_INFO.txt dipatuhi?
+[ ] Gaya visual Stardew Valley dipatuhi?
+[ ] Arsitektur abad pertengahan dipatuhi (jika tahap building/reruntuhan)?
+[ ] Animasi dunia jalan (jika tahap animasi)?
+[ ] Waktu real-time jalan (jika tahap waktu)?
+[ ] Orientasi landscape (jika tahap UI)?
+[ ] Input mode adaptif (jika tahap UI)?
+[ ] Performa acceptable (30-60 FPS)?
+[ ] Semua file tercatat di PROJECT_INFO.txt?
+[ ] PROGRESS.txt sudah diupdate?
+[ ] CHECKPOINT.txt sudah diupdate?
+[ ] Backup sudah dibuat?
+[ ] ERROR_LOG.txt sudah diupdate (jika ada error)?
+
+Jika semua [x], tahap selesai. Jika ada [ ], perbaiki dulu.
+
+--------------------------------------------------------------------------------
+9. ERROR_LOG.txt (FILE WAJIB)
+--------------------------------------------------------------------------------
+
+```
+=== ERROR LOG ===
+Nama Project: Wildhearth
+Creator: © fr3velora
+Terakhir update: [tanggal/waktu]
+
+[ERROR]
+- [tanggal] [tahap] [file] — [deskripsi] — [solusi]
+
+[PERINGATAN]
+- [tanggal] [deskripsi]
+
+[IDE TAMBAHAN]
+- [tanggal] [ide] — [status: menunggu izin / disetujui / ditolak]
+
+[KEPUTUSAN YANG DIUBAH]
+- [tanggal] [keputusan lama] -> [keputusan baru] — [alasan]
+
+[BUTUH BANTUAN MANUSIA]
+- [tanggal] [deskripsi]
+```
+
+--------------------------------------------------------------------------------
+10. RINGKASAN ATURAN PENCEGAHAN ERROR
+--------------------------------------------------------------------------------
+
+- Baca 4 file tracking SEBELUM mulai.
+- Jangan mengarang API.
+- Jangan merusak yang sudah ada.
+- Self-test sebelum nyatakan selesai.
+- Catat semua error di ERROR_LOG.txt.
+- Jangan salah tingkah: tunggu perintah, jangan asumsi, jangan skip aturan.
+- Update semua file tracking setelah selesai tahap.
+- Backup setelah selesai tahap.
+- Jika ragu, TANYA. Jangan menebak.
+- Jika error tidak bisa diperbaiki dalam 3 percobaan, berhenti dan lapor.
+
+================================================================================
+⚠️ ATURAN PENGERJAAN BERTAHAP (WAJIB DIIKUTI)
+================================================================================
+
+JANGAN mengerjakan semuanya sekaligus. Kerjakan bertahap. Setiap tahap harus
+SELESAI, BISA DIJALANKAN, dan TAMPILANNYA RAPI sebelum lanjut.
+
+URUTAN TAHAP:
+
+TAHAP 1 — Fondasi Dunia & Player
+- Struktur folder project
+- Splash screen + Main Menu (branding Wildhearth + © fr3velora)
+- Layar "Selamat datang" (first launch) + overlay "Putar perangkat"
+- Orientasi landscape wajib
+- Deteksi input mode otomatis (touch vs keyboard)
+- Chunk system (32x32 tile, radius 3-4 chunk, object pooling)
+- World generator (seed deterministik, noise, bioma)
+- Player: gerakan 8 arah, collision, HP, stamina, hunger, energy
+- Sistem waktu real-time (zona waktu perangkat)
+- Sistem animasi dunia dasar (pohon bergoyang, rumput bergerak, air beriak)
+- Kamera follow player
+- Output: pemain bisa jalan di dunia infinite, status bar dasar, waktu
+  mengikuti waktu asli, dunia terasa hidup, menu ada branding, landscape
+  wajib, input mode terdeteksi otomatis.
+
+TAHAP 2 — Mining & Resource
+- Node mining: pohon, batu, bijih (tembaga, besi, emas, kristal, obsidian)
+- Tool: axe, pickaxe (tier kayu/batu/besi/emas)
+- Respawn node dengan cooldown
+- Inventory grid 24-36 slot + hotbar 8 slot
+- Item dasar: kayu, stik, batu, batu bara, bijih, ingot
+- Output: pemain bisa menambang, dapat item, masuk inventory.
+
+TAHAP 3 — Crafting & Stasiun Kerja
+- Resep sebagai data (Resource/ScriptableObject)
+- Stasiun: hands, workbench, furnace, anvil, millstone, oven, cooking pot,
+  smoker, fermenter
+- UI crafting: daftar resep, filter, tombol craft, progress bar
+- Resep lengkap
+- Output: pemain bisa craft tools, bangunan, bahan olahan.
+
+TAHAP 4 — Building System (Kreatif + Arsitektur Abad Pertengahan)
+- 3 layer: floor, wall, object
+- Auto-tiling dinding (Terrain Set / Rule Tile)
+- Arsitektur abad pertengahan (batu, kayu gelap, atap sirap, menara,
+  lengkungan, jendela kaca patri, bendera, gerbang, dll)
+- Cutaway: atap/dinding transparan saat pemain di dalam rumah
+- Room detection (flood fill)
+- Hybrid placement: grid snap + rotasi 90° + offset setengah tile
+- Tool: build, erase, paint, eyedropper, undo/redo
+- Furnitur abad pertengahan: meja kayu ukir, kursi, peti besi, obor dinding,
+  tempat tidur jerami, karpet, lukisan, rak buku, dll
+- Output: pemain bisa membangun rumah abad pertengahan dari gubuk sampai
+  istana, menata interior langsung di dunia.
+
+TAHAP 5 — Farming & Cooking
+- Bibit: gandum, kentang, wortel, jagung, labu, pohon buah, bibit kuno
+- Mekanisme: cangkul (Hoe), tanam, siram (Watering Can), panen
+- Musim (Spring/Summer/Fall/Winter, 28 hari/musim), cuaca, hujan
+- Rantai cooking: gandum -> tepung -> roti, susu -> keju, dll
+- Buff makanan: stamina, regenerasi HP, speed
+- Output: pemain bisa bertani dan memasak.
+
+TAHAP 6 — Reruntuhan & Struktur Procedural (Abad Pertengahan)
+- 3 lapis generasi: makro (kepadatan peradaban), struktur (prefab),
+  kerusakan (noise erosi)
+- Jenis: rumah terbengkalai, benteng, menara, kuil, jembatan batu, kuburan,
+  tambang terbengkalai, desa hancur, kastil, gerbang kota, menara pengawas,
+  gereja kecil, gudang, pabrik tua, dll
+- Semua bergaya arsitektur abad pertengahan yang konsisten
+- Blueprint eksklusif di peti reruntuhan
+- Output: reruntuhan abad pertengahan muncul sendiri di dunia.
+
+TAHAP 7 — Entity: Hewan, NPC, Musuh + Dialog/Quest + Fishing
+- Hewan liar (procedural per chunk): kelinci, rusa, babi hutan, burung,
+  ikan, kodok, kelelawar
+- Hewan ternak (persisten): ayam, sapi, domba, kuda, bebek
+- NPC: pedagang, NPC desa, NPC reruntuhan — jadwal harian mengikuti jam
+- Dialog system dasar (pilihan dialog, quest sederhana)
+- Shop/trading system dasar (pedagang jual beli item, resep, bibit)
+- Fishing system (memancing, ikan di air, loot table ikan)
+- Musuh: serigala, babi hutan besar, kelelawar, slime, golem, mayat hidup,
+  penjaga kerajaan, bos
+- Simulasi bertingkat (LOD): dekat penuh, agak jauh disederhanakan,
+  jauh abstrak
+- Animasi entity: hewan bergerak, ikan berenang, burung terbang, kodok
+  melompat
+- Output: dunia terasa hidup, ada yang bisa diburu, diajak bicara, dilawan,
+  bisa trading, bisa memancing.
+
+TAHAP 8 — Map, Minimap, Waypoint
+- World map cache per chunk (PNG), fog of war, marker
+- Minimap real-time: ikon entity, indikator arah gerak, warna status
+- Waypoint: simpan koordinat rumah, kompas HUD, daftar waypoint
+- Discovery system: bangunan muncul di peta setelah ditemukan
+- Output: pemain tidak pernah tersesat, tahu jalan pulang.
+
+TAHAP 9 — Save/Load (Delta Persistence) + Settings Lengkap
+- Simpan seed + delta perubahan per chunk
+- Player data, chunk delta, world state (timestamp Unix terakhir, waktu,
+  musim, cuaca), map cache, waypoint, blueprint
+- Auto-save harian + manual save
+- Format: biner (store_var) atau JSON, PNG untuk map cache
+- Settings lengkap: Graphics, Audio, Gameplay, Controls, Language, About
+- Output: dunia tidak hilang saat ditutup, rumah tetap ada, waktu sinkron,
+  settings lengkap bisa dipakai.
+
+TAHAP 10 — Item Rarity & Loot Table + Audio + Tutorial + Weather + Bos
+- Rarity: common/uncommon/rare/epic/legendary
+- Weighted random + pity timer
+- Affix system untuk item rare+
+- Spawn per biome/kedalaman
+- Audio: SFX (footstep, mining, crafting, combat, UI, fishing, building),
+  BGM (menu, day, night, dungeon, boss, fishing), ambient (hutan, gua, rawa,
+  desa, pantai)
+- Tutorial/onboarding: 5-10 langkah pertama
+- Weather system: clear, cloudy, rain, storm, snow, fog, windy
+- Boss fight: golem kuno (gua dalam), raja mayat (reruntuhan kerajaan)
+- Output: item langka terasa layak, game terdengar hidup, pemain baru
+  mengerti cara main, cuaca dinamis, bos menantang.
+
+TAHAP 11 — Localization + Achievements + Optimasi Android + Build APK
+- Localization: Indonesia / English
+- Achievements: 20-30 achievement (mining, farming, crafting, building,
+  exploration, combat, fishing, quest)
+- Object pooling, sprite atlas, tick-based update
+- Setting grafis (kualitas tekstur, radius chunk, partikel, FPS, jarak
+  pandang)
+- Build APK, uji di HP mid-end
+- Output: APK jalan lancar di Android, multi-bahasa, achievement.
+
+================================================================================
+💾 SISTEM BACKUP & CHECKPOINT (WAJIB — SETIAP TAHAP SELESAI)
+================================================================================
+
+Setiap kali satu tahap selesai, AI WAJIB membuat backup lengkap project.
+
+--------------------------------------------------------------------------------
+1. STRUKTUR FOLDER BACKUP
+--------------------------------------------------------------------------------
+
+```
+project/
+├── backups/
+│   ├── backup_tahap_01_20251229_143000/
+│   │   ├── MANIFEST.txt
+│   │   ├── PROGRESS.txt
+│   │   ├── PROJECT_INFO.txt
+│   │   ├── CHECKPOINT.txt
+│   │   ├── ERROR_LOG.txt
+│   │   ├── scripts/
+│   │   ├── scenes/
+│   │   ├── data/
+│   │   ├── assets/
+│   │   └── project.godot
+│   └── ...
+├── CHECKPOINT.txt
+├── PROGRESS.txt
+├── PROJECT_INFO.txt
+├── ERROR_LOG.txt
+└── project.godot
+```
+
+Backup boleh folder atau .zip. Jika pakai git, wajib commit + tag setiap
+tahap selesai (git tag tahap_01_selesai).
+
+--------------------------------------------------------------------------------
+2. NAMA FILE BACKUP
+--------------------------------------------------------------------------------
+
+Format: backup_tahap_XX_YYYYMMDD_HHMMSS
+Contoh:
+- backup_tahap_01_20251229_143000
+- backup_tahap_02_20251229_170000
+- backup_tahap_02_EMERGENCY_20251229_161500 (darurat)
+
+--------------------------------------------------------------------------------
+3. FILE MANIFEST.txt (WAJIB DI SETIAP BACKUP)
+--------------------------------------------------------------------------------
+
+```
+=== BACKUP MANIFEST ===
+Backup ID: backup_tahap_01_20251229_143000
+Nama Project: Wildhearth
+Creator: © fr3velora
+Tanggal backup: 2025-12-29 14:30:00
+Tahap: 1 (Fondasi Dunia & Player)
+Status: SELESAI
+Engine: Godot 4.x
+Versi: 0.1.0
+
+Isi backup:
+- Semua file project
+- PROGRESS.txt, PROJECT_INFO.txt, CHECKPOINT.txt, ERROR_LOG.txt
+
+Cara restore:
+1. Extract backup ke folder baru
+2. Baca 4 file tracking
+3. Lanjut dari tahap berikutnya
+
+Catatan: [jika ada]
+```
+
+--------------------------------------------------------------------------------
+4. FILE CHECKPOINT.txt
+--------------------------------------------------------------------------------
+
+```
+=== CHECKPOINT LOG ===
+Nama Project: Wildhearth
+Creator: © fr3velora
+Terakhir update: 2025-12-29 17:00:00
+
+Daftar backup:
+1. backup_tahap_01_20251229_143000 — Tahap 1 SELESAI — 14:30
+2. backup_tahap_02_EMERGENCY_20251229_161500 — Darurat — 16:15
+3. backup_tahap_02_20251229_170000 — Tahap 2 SELESAI — 17:00
+
+Backup terakhir: backup_tahap_02_20251229_170000
+Next step: Tahap 3 (Crafting & Stasiun Kerja)
+```
+
+--------------------------------------------------------------------------------
+5. ATURAN BACKUP (WAJIB)
+--------------------------------------------------------------------------------
+
+1. Backup setiap selesai satu tahap.
+2. Backup darurat jika AI terkena limit di tengah tahap.
+3. Backup harus SELF-CONTAINED.
+4. JANGAN hapus backup lama.
+5. Update CHECKPOINT.txt setiap backup.
+6. Update MANIFEST.txt di dalam backup.
+7. Backup SEBELUM lanjut tahap berikutnya.
+8. Jika pakai git, commit + tag setiap tahap selesai.
+9. Jika folder backups/ belum ada, buat otomatis.
+
+--------------------------------------------------------------------------------
+6. BACKUP DARURAT (AI KENA LIMIT DI TENGAH TAHAP)
+--------------------------------------------------------------------------------
+
+1. SEBELUM berhenti, buat backup darurat:
+   backup_tahap_XX_EMERGENCY_YYYYMMDD_HHMMSS
+2. Di MANIFEST.txt: Status: SEDANG DIKERJAKAN, Progress, Langkah selanjutnya.
+3. Di PROJECT_INFO.txt [CATATAN / ISSUE]: SEDANG DIKERJAKAN: [file] —
+   [progress] — [langkah selanjutnya].
+4. Update CHECKPOINT.txt dengan entri darurat.
+5. Update PROGRESS.txt: tandai tahap "SEBAGIAN" jika ada.
+6. Update ERROR_LOG.txt: catat alasan berhenti.
+
+--------------------------------------------------------------------------------
+7. CARA PINDAH AI (RESTORE DARI BACKUP)
+--------------------------------------------------------------------------------
+
+1. Ambil folder backup TERAKHIR (atau EMERGENCY).
+2. Extract ke folder project baru.
+3. Berikan ke AI baru: folder + 4 file tracking.
+4. Bilang: "Baca PROJECT_INFO.txt, PROGRESS.txt, CHECKPOINT.txt, dan
+   ERROR_LOG.txt. Lanjutkan dari backup terakhir."
+5. AI baru baca semua, lanjut dari "Next step".
+
+================================================================================
+🔄 FILE PORTABILITAS PROJECT (WAJIB — 4 FILE)
+================================================================================
+
+AI WAJIB membuat dan memperbarui 4 file di root project: PROGRESS.txt,
+PROJECT_INFO.txt, CHECKPOINT.txt, ERROR_LOG.txt.
+
+--------------------------------------------------------------------------------
+FILE 1: PROGRESS.txt
+--------------------------------------------------------------------------------
+
+```
+=== PROGRESS GAME ===
+Nama Project: Wildhearth
+Creator: © fr3velora
+Terakhir update: [tanggal/waktu]
+Engine: Godot 4.x / Unity
+Tahap terakhir selesai: [nomor]
+Tahap sedang dikerjakan: [nomor]
+
+[SELESAI]
+- [x] Tahap 1: Fondasi Dunia & Player
+...
+
+[BELUM DIKERJAKAN]
+- [ ] Tahap 3: Crafting & Stasiun Kerja
+...
+
+[CATATAN / ISSUE]
+- [ ] [deskripsi]
+
+[NEXT STEP]
+- Lanjut ke Tahap X: [nama tahap]
+```
+
+--------------------------------------------------------------------------------
+FILE 2: PROJECT_INFO.txt (Portabilitas Penuh)
+--------------------------------------------------------------------------------
+
+```
+=== PROJECT INFO ===
+Nama Project: Wildhearth
+Creator: © fr3velora
+Engine: [Godot 4.x / Unity versi]
+Bahasa: [GDScript / C#]
+Target Platform: Android (Snapdragon 660+)
+Terakhir update: [tanggal/waktu]
+Tahap terakhir selesai: [nomor]
+Tahap sedang dikerjakan: [nomor]
+
+=== STATUS RINGKAS ===
+[2-3 kalimat tentang kondisi project]
+
+=== FILE YANG SUDAH DIBUAT ===
+[DAFTAR SEMUA FILE DENGAN PATH LENGKAP]
+
+=== FILE YANG BELUM DIBUAT ===
+[DAFTAR]
+
+=== STRUKTUR DATA YANG SUDAH ADA ===
+Item: Resource { id, nama, tipe, rarity, sprite, stats }
+Resep: Resource { id, bahan[], hasil, station, blueprint }
+Chunk: Dictionary { tiles, entities, delta, discovered }
+...
+
+=== KEPUTUSAN TEKNIS PENTING ===
+- Chunk size: 32x32 tile, radius 3-4
+- Tile: 16x16 px, karakter 16x32 px, item 16x16 px, scale 3x-4x
+- Perspektif: top-down 3/4
+- Style: Stardew Valley pixel art
+- Arsitektur: abad pertengahan
+- Waktu: real-time sync, 1:1
+- Save: delta persistence
+- Object pooling, LOD, tick-based update
+- Sprite atlas
+- Animasi: 4-8 FPS lingkungan, 8-12 FPS entity
+- Orientasi: landscape wajib (portrait tidak didukung)
+- Input mode: auto-detect touch vs keyboard
+- Audio: OGG untuk BGM, WAV untuk SFX
+- Localization: Indonesia / English
+- Branding: Wildhearth © fr3velora
+
+=== ASET YANG SUDAH ADA ===
+[DAFTAR]
+
+=== ASET YANG BELUM ADA ===
+[DAFTAR]
+
+=== CATATAN / ISSUE / TODO KHUSUS ===
+- [ ] FIX: ...
+- [ ] TODO: ...
+- SEDANG DIKERJAKAN: [jika ada]
+
+=== INSTRUKSI UNTUK AI BERIKUTNYA ===
+1. Baca file ini sampai habis.
+2. Baca PROGRESS.txt, CHECKPOINT.txt, ERROR_LOG.txt.
+3. Cek file yang sudah ada.
+4. Lanjutkan dari "Tahap sedang dikerjakan" atau "NEXT STEP".
+5. JANGAN ubah keputusan teknis tanpa alasan kuat.
+6. Ikuti GAYA VISUAL, ARSITEKTUR ABAD PERTENGAHAN, ORIENTASI LANDSCAPE,
+   dan INPUT MODE.
+7. Update semua file setelah selesai tahap.
+8. Jika tidak jelas, tanya dulu.
+```
+
+--------------------------------------------------------------------------------
+FILE 3: CHECKPOINT.txt (lihat section BACKUP)
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+FILE 4: ERROR_LOG.txt (lihat section PENCEGAHAN ERROR AI)
+--------------------------------------------------------------------------------
+
+================================================================================
+📱 SISTEM ORIENTASI & INPUT MODE (WAJIB — LANDSCAPE + AUTO-DETECT INPUT)
+================================================================================
+
+Game Wildhearth WAJIB dimainkan dalam mode LANDSCAPE (HP tidur/horizontal,
+bukan berdiri/portrait). Sistem ini mengatur orientasi layar, deteksi input
+(keyboard vs touch), dan adaptasi UI otomatis.
+
+--------------------------------------------------------------------------------
+1. ORIENTASI LAYAR: LANDSCAPE WAJIB (MANDATORY)
+--------------------------------------------------------------------------------
+
+1.1 Game WAJIB dimainkan dalam orientasi LANDSCAPE (horizontal). Portrait
+    (berdiri) TIDAK DIDUKUNG.
+
+1.2 Di Android (Godot):
+    - Set Project Settings > Display > Window > Handheld > Orientation
+      ke "landscape" (atau "sensor_landscape" untuk bisa dibalik kiri-kanan).
+    - Di project.godot: display/window/handheld/orientation=1 (landscape)
+    - AndroidManifest.xml: android:screenOrientation="sensorLandscape"
+
+1.3 Di Unity:
+    - Player Settings > Resolution and Presentation > Default Orientation =
+      "Landscape Left" atau "Auto Rotation" dengan hanya "Landscape Left"
+      dan "Landscape Right" yang dicentang. Portrait TIDAK dicentang.
+
+1.4 SPLASH SCREEN ORIENTASI:
+    - Saat splash muncul, paksa orientasi landscape DULU sebelum splash
+      ditampilkan.
+    - Jika perangkat dalam posisi portrait saat game dibuka, tampilkan
+      overlay "Putar perangkat ke mode horizontal" dengan animasi rotasi
+      ikon HP, sampai pemain memutar HP.
+    - Overlay WAJIB muncul di FIRST LAUNCH dan setiap kali game dibuka
+      dalam posisi portrait.
+
+1.5 OVERLAY "PUTAR PERANGKAT":
+    - Latar belakang gelap semi-transparan.
+    - Ikon HP berputar (animasi 90°) dengan teks:
+      "Putar perangkat ke mode horizontal untuk melanjutkan"
+      (English: "Rotate your device to landscape to continue")
+    - Game di-pause selama overlay aktif.
+    - Overlay hilang otomatis saat orientasi landscape terdeteksi.
+
+1.6 DI FIRST LAUNCH:
+    - Layar "Selamat datang di Wildhearth":
+      - Logo Wildhearth + © fr3velora
+      - Teks: "Game ini dimainkan dalam mode horizontal (landscape). Putar
+        perangkat Anda."
+      - Animasi ikon HP berputar.
+      - Tombol "Saya Mengerti" (aktif hanya setelah landscape terdeteksi).
+    - Setelah dikonfirmasi, simpan flag "first_launch_done = true" di
+      setting. Layar ini tidak muncul lagi di launch berikutnya (kecuali
+      di-reset dari Settings > About > Reset First Launch).
+
+1.7 Di Settings > Graphics:
+    - Info: "Orientasi: Landscape (wajib)"
+    - Tidak ada opsi untuk mengubah ke portrait.
+
+--------------------------------------------------------------------------------
+2. DETEKSI INPUT MODE (AUTO-DETECT: KEYBOARD vs TOUCH)
+--------------------------------------------------------------------------------
+
+2.1 Game WAJIB mendeteksi input mode secara otomatis:
+    - TOUCH MODE: perangkat mobile (Android/iOS) tanpa keyboard fisik, ATAU
+      pemain menggunakan sentuhan.
+    - KEYBOARD MODE: perangkat desktop (PC/Linux/Mac) ATAU perangkat mobile
+      yang terdeteksi memakai keyboard (tablet + keyboard Bluetooth, emulator).
+
+2.2 Cara deteksi di Godot 4.x:
+    - OS.has_feature("mobile") -> true jika Android/iOS.
+    - OS.has_feature("pc") -> true jika desktop.
+    - Deteksi input terakhir:
+      - InputEventKey -> set input_mode = "keyboard"
+      - InputEventScreenTouch / InputEventScreenDrag -> set input_mode = "touch"
+    - Simpan input_mode terakhir di Autoload: InputMode.
+    - Signal: input_mode_changed(new_mode) untuk update UI otomatis.
+
+2.3 Cara deteksi di Unity C#:
+    - Application.isMobilePlatform -> true jika Android/iOS.
+    - Input.anyKeyDown -> keyboard mode
+    - Input.touchCount > 0 -> touch mode
+    - Simpan di static variable atau ScriptableObject.
+
+2.4 ATURAN DETEKSI:
+    - Mobile tanpa keyboard -> TOUCH MODE.
+    - Desktop -> KEYBOARD MODE (default).
+    - Mobile + keyboard terdeteksi (input keyboard masuk) -> auto switch ke
+      KEYBOARD MODE.
+    - Pemain menyentuh layar -> auto switch ke TOUCH MODE.
+    - Switch mode harus HALUS (tidak reload scene, tidak reset game).
+
+2.5 Di Settings > Controls, tambahkan opsi manual:
+    - Input Mode: Auto / Touch / Keyboard
+    - Default: Auto
+    - Jika Auto: deteksi otomatis.
+    - Jika Touch: paksa touch mode.
+    - Jika Keyboard: paksa keyboard mode.
+    - Pemain bisa override manual jika auto-detect salah.
+
+--------------------------------------------------------------------------------
+3. ADAPTASI UI BERDASARKAN INPUT MODE
+--------------------------------------------------------------------------------
+
+3.1 TOUCH MODE (default di HP):
+    - Tampilkan tombol virtual on-screen:
+      - Joystick virtual (kiri bawah) untuk gerakan 8 arah.
+      - Tombol A (interact/attack) di kanan bawah.
+      - Tombol B (use tool) di kanan bawah.
+      - Tombol Inventory (pojok kanan atas).
+      - Tombol Map (pojok kanan atas).
+      - Tombol Craft (pojok kanan atas).
+      - Tombol Build Mode (pojok kanan atas).
+      - Tombol Pause (pojok kiri atas).
+    - Hotbar di bawah tengah (bisa di-tap).
+    - Ukuran tombol minimal 48x48 dp (touch-friendly).
+    - Spacing antar tombol minimal 8 dp.
+    - Tombol transparan (alpha 0.6-0.8) agar tidak menutupi game.
+    - Bisa di-custom posisi di Settings > Controls > Touch Layout.
+
+3.2 KEYBOARD MODE (default di PC):
+    - SEMBUNYIKAN tombol virtual on-screen (joystick, tombol A/B, dll).
+    - Tampilkan hint keyboard kecil di pojok (bisa dimatikan di setting):
+      "WASD: Gerak | E: Interact | I: Inventory | M: Map | C: Craft |
+       B: Build"
+    - Hotbar tetap di bawah tengah, bisa di-klik atau tekan 1-8.
+    - Tooltip keyboard di UI: tampilkan shortcut di samping label
+      (misal: "Inventory [I]").
+    - Kursor mouse terlihat (di PC) atau tersembunyi (di mobile keyboard).
+
+3.3 PERALIHAN MODE (AUTO-SWITCH):
+    - Saat input_mode berubah, UI otomatis adaptasi:
+      - Touch -> Keyboard: sembunyikan tombol virtual, tampilkan hint
+        keyboard.
+      - Keyboard -> Touch: tampilkan tombol virtual, sembunyikan hint
+        keyboard.
+    - Transisi halus (fade in/out 0.2 detik), tidak reload scene.
+    - State game (posisi pemain, inventory, dll) TIDAK berubah.
+
+3.4 UI YANG TIDAK TAMPIL DI KEYBOARD MODE:
+    - Joystick virtual (sembunyi total).
+    - Tombol A/B virtual (sembunyi total).
+    - Tombol virtual lainnya (Inventory, Map, Craft, Build, Pause) ->
+      sembunyi, diganti dengan hint keyboard.
+    - Hint "Tap untuk..." -> ganti dengan "Tekan [key] untuk...".
+    - On-screen tutorial yang menyebut "tap" -> ganti dengan "klik" atau
+      "tekan [key]".
+
+3.5 UI YANG TETAP TAMPIL DI SEMUA MODE:
+    - HUD (HP, stamina, hunger, energy).
+    - Hotbar.
+    - Minimap.
+    - Jam & tanggal.
+    - Kompas waypoint.
+    - Status buff.
+    - Notifikasi/quest.
+    - Semua menu (Inventory, Crafting, Map, Settings, Pause) -> tetap sama,
+      hanya cara interaksi yang berbeda (tap vs klik).
+
+--------------------------------------------------------------------------------
+4. SETTINGS > CONTROLS (LENGKAPI)
+--------------------------------------------------------------------------------
+
+Tab Controls di Settings WAJIB punya:
+
+Input Mode:
+- Auto (default) / Touch / Keyboard
+- Info: "Auto: deteksi otomatis berdasarkan perangkat dan input terakhir"
+
+Touch Layout (hanya tampil jika Touch Mode aktif):
+- Ukuran tombol: Small / Medium / Large
+- Posisi joystick: Kiri / Kanan
+- Opacity tombol: slider 30%-100%
+- Tombol virtual yang ditampilkan: toggle per tombol (joystick, A, B,
+  Inventory, Map, Craft, Build, Pause)
+- Reset ke default
+
+Keyboard Bindings (hanya tampil jika Keyboard Mode aktif):
+- Movement: W/A/S/D (default) / Arrow Keys / Custom
+- Interact: E / Custom
+- Inventory: I / Tab / Custom
+- Map: M / Custom
+- Craft: C / Custom
+- Build Mode: B / Custom
+- Pause: Esc / Custom
+- Hotbar 1-8: 1-8 / Custom
+- Reset ke default
+
+Hint Keyboard:
+- Tampilkan hint keyboard di HUD: On / Off
+- Ukuran hint: Small / Medium / Large
+
+Gamepad (opsional, jika ada):
+- Enable gamepad: On / Off
+- Bindings: default / custom
+
+--------------------------------------------------------------------------------
+5. FIRST LAUNCH FLOW (WAJIB — LANDSCAPE + INPUT MODE)
+--------------------------------------------------------------------------------
+
+Urutan first launch (pertama kali install):
+
+1. Splash screen: logo Wildhearth + © fr3velora (landscape).
+2. Cek orientasi: jika portrait, tampilkan overlay "Putar perangkat ke
+   horizontal".
+3. Layar "Selamat datang di Wildhearth":
+   - Logo Wildhearth + © fr3velora.
+   - Teks: "Game ini dimainkan dalam mode horizontal (landscape). Putar
+     perangkat Anda."
+   - Animasi ikon HP berputar.
+   - Tombol "Saya Mengerti" (aktif hanya setelah landscape terdeteksi).
+4. Deteksi input mode otomatis:
+   - Mobile -> default Touch Mode.
+   - Desktop -> default Keyboard Mode.
+5. Pilih bahasa: Indonesia / English (bisa diubah di Settings).
+6. Main Menu (branding Wildhearth + © fr3velora di footer).
+7. Simpan flag: first_launch_done = true, input_mode = auto-detected,
+   orientation = landscape.
+
+Di launch berikutnya:
+- Splash -> Main Menu (skip layar "Selamat datang").
+- Overlay "Putar perangkat" tetap muncul jika portrait.
+
+Reset First Launch (di Settings > About):
+- Tombol "Reset First Launch" -> tampilkan layar "Selamat datang" lagi.
+
+--------------------------------------------------------------------------------
+6. IMPLEMENTASI TEKNIS
+--------------------------------------------------------------------------------
+
+6.1 Godot 4.x — Autoload "InputMode.gd":
+
+```gdscript
+extends Node
+signal input_mode_changed(new_mode: String)
+
+var current_mode: String = "touch"
+var manual_override: String = "auto"
+
+func _ready():
+    if OS.has_feature("mobile"):
+        current_mode = "touch"
+    else:
+        current_mode = "keyboard"
+    emit_signal("input_mode_changed", current_mode)
+
+func _input(event):
+    if manual_override != "auto":
+        return
+    var new_mode = current_mode
+    if event is InputEventKey and event.pressed:
+        new_mode = "keyboard"
+    elif event is InputEventScreenTouch and event.pressed:
+        new_mode = "touch"
+    elif event is InputEventScreenDrag:
+        new_mode = "touch"
+    if new_mode != current_mode:
+        current_mode = new_mode
+        emit_signal("input_mode_changed", current_mode)
+
+func set_manual_mode(mode: String):
+    manual_override = mode
+    if mode != "auto":
+        current_mode = mode
+        emit_signal("input_mode_changed", current_mode)
+```
+
+6.2 Godot 4.x — Orientasi landscape:
+
+Project Settings > Display > Window > Handheld > Orientation = "landscape"
+
+Atau di kode:
+```gdscript
+DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
+```
+
+6.3 Godot 4.x — Overlay "Putar perangkat":
+
+```gdscript
+func _process(delta):
+    var screen_size = DisplayServer.window_get_size()
+    var is_portrait = screen_size.y > screen_size.x
+    rotate_overlay.visible = is_portrait
+    if is_portrait:
+        get_tree().paused = true
+```
+
+6.4 Unity C# — Orientasi landscape:
+
+```csharp
+Screen.orientation = ScreenOrientation.LandscapeLeft;
+```
+
+6.5 Unity C# — Deteksi input mode:
+
+```csharp
+public enum InputMode { Touch, Keyboard }
+public static InputMode CurrentMode = InputMode.Keyboard;
+
+void Update() {
+    if (Application.isMobilePlatform && Input.touchCount > 0)
+        CurrentMode = InputMode.Touch;
+    else if (Input.anyKeyDown)
+        CurrentMode = InputMode.Keyboard;
+}
+```
+
+--------------------------------------------------------------------------------
+7. ATURAN UNTUK AI (ORIENTASI & INPUT MODE)
+--------------------------------------------------------------------------------
+
+- Game WAJIB landscape. Portrait tidak didukung. Overlay "Putar perangkat"
+  wajib muncul jika portrait.
+- First launch WAJIB tampilkan layar "Selamat datang" + instruksi landscape
+  + deteksi input mode.
+- Deteksi input mode otomatis (touch vs keyboard) WAJIB ada.
+- UI WAJIB adaptasi berdasarkan input mode: tombol virtual di touch, hint
+  keyboard di keyboard.
+- Di keyboard mode, tombol virtual WAJIB disembunyikan.
+- Di touch mode, hint keyboard WAJIB disembunyikan.
+- Settings > Controls WAJIB punya opsi Input Mode (Auto/Touch/Keyboard) +
+  Touch Layout + Keyboard Bindings + Hint Keyboard.
+- Settings > Graphics WAJIB tampilkan info "Orientasi: Landscape (wajib)".
+- Settings > About WAJIB punya tombol "Reset First Launch".
+- Branding Wildhearth + © fr3velora WAJIB di layar "Selamat datang" dan
+  di setiap tab settings (footer).
+- Transisi antar input mode harus halus (fade), tidak reload scene.
+- State game (posisi, inventory) TIDAK berubah saat switch mode.
+- Simpan flag first_launch_done, input_mode, language di setting.
+
+================================================================================
+🏰 TEMA ARSITEKTUR ABAD PERTENGAHAN (WAJIB KONSISTEN)
+================================================================================
+
+Semua bangunan, reruntuhan, dan struktur harus bergaya arsitektur abad
+pertengahan Eropa yang keren dan konsisten — bukan bangunan acak/generik.
+
+1. MATERIAL UTAMA
+- Batu alam (abu-abu, coklat batu) untuk dinding, pondasi, menara, benteng.
+- Kayu gelap (coklat tua, hampir hitam) untuk balok, rangka atap, pintu.
+- Atap sirap/slate (merah bata tua, abu gelap, coklat) miring tajam.
+- Plester/kapur (krem, putih gading) untuk dinding rumah rakyat (half-timbered).
+- Batu bata merah tua untuk cerobong, tungku, dinding dalam.
+- Kaca patri (biru, merah, kuning, hijau) untuk jendela gereja/kastil.
+- Besi tempa (hitam) untuk gerbang, engsel, paku, lentera, jeruji.
+- Bendera/jubah (merah, biru, emas) untuk menara dan kastil.
+
+2. ELEMEN ARSITEKTUR
+- Menara (round/square) dengan atap kerucut atau datar dengan benteng.
+- Lengkungan (arch) untuk pintu, jendela, gerbang, jembatan.
+- Balok silang kayu (half-timbered): garis kayu gelap di dinding plester.
+- Atap miring tajam dengan cerobong asap dan jendela atap (dormer).
+- Benteng (crenellations) di atas tembok kastil.
+- Gerbang (portcullis) dengan jeruji besi.
+- Jendela sempit dan tinggi untuk kastil, jendela kecil untuk rumah rakyat.
+- Pintu kayu dengan engsel besi dan paku.
+- Lentera gantung di dinding atau tiang.
+- Sumur batu di tengah desa.
+- Pagar batu rendah atau pagar kayu.
+- Jembatan batu dengan lengkungan.
+- Saluran air (aqueduct) rusak di reruntuhan.
+
+3. BANGUNAN SPESIFIK YANG HARUS ADA
+
+| Bangunan          | Ciri Khas                                              |
+|-------------------|--------------------------------------------------------|
+| Rumah rakyat      | Half-timbered, atap sirap, cerobong, pintu kayu        |
+| Rumah bangsawan   | Batu, menara kecil, jendela kaca patri, gerbang besi   |
+| Kastil/benteng    | Tembok batu tebal, menara, crenellations, portcullis   |
+| Gereja kecil      | Batu, menara lonceng, jendela kaca patri, lengkungan   |
+| Gudang            | Kayu, atap tinggi, pintu lebar, lantai papan           |
+| Pasar             | Kios kayu dengan kanopi kain, meja, keranjang          |
+| Menara pengawas   | Batu, tinggi, jendela sempit, lentera, bendera         |
+| Sumur desa        | Batu bulat, atap kecil, ember, tali                    |
+| Jembatan batu     | Lengkungan, batu, pagar rendah                         |
+| Gerbang kota      | Batu, lengkungan, portcullis, menara di kiri-kanan     |
+| Penginapan        | Kayu, atap sirap, papan nama, lentera, pintu lebar     |
+| Pandai besi       | Batu, tungku, cerobong, landasan, air quenching        |
+| Kuburan           | Batu nisan batu, pagar besi, pohon mati, kabut         |
+
+4. RERUNTUHAN ABAD PERTENGAHAN
+- Dinding runtuh dengan batu berserakan.
+- Atap bolong dengan kayu patah.
+- Menara miring atau setengah hancur.
+- Lengkungan patah dengan batu jatuh.
+- Jendela pecah dengan kaca patri berserakan.
+- Pintu kayu lapuk setengah terbuka.
+- Bendera robek berkibar di menara.
+- Tumbuhan merambat (ivy) di dinding batu.
+- Pagar besi berkarat dan bengkok.
+- Sumur kering dengan ember rusak.
+- Patung rusak di alun-alun.
+
+5. PALET WARNA ARSITEKTUR
+- Batu: #4A4A4A, #7A7A7A, #6B5B4E, #B8A890
+- Kayu: #3E2A1E, #5C3D2E, #7A5C3E
+- Atap: #8B3A2E, #5A5A5A, #4A3528
+- Plester: #D8C8A8, #E8DCC0, #B8B0A0
+- Kaca patri: #2E4A7A, #8B2E2E, #C8A02E, #2E6B3E
+- Besi: #1A1A1A, #3A3A3A, #6B3A1E
+- Bendera: #8B2E2E, #2E4A7A, #C8A02E
+
+6. ATURAN KONSISTENSI ARSITEKTUR
+- Semua bangunan pakai palet sama.
+- Skala konsisten: rumah 1-2 lantai, kastil 3-5 lantai, menara 5-8 tile.
+- Detail konsisten: semua rumah rakyat half-timbered.
+- Jangan campur gaya: tidak ada bangunan modern/futuristik.
+- Reruntuhan harus terlihat "pernah jadi bangunan abad pertengahan".
+- Tumbuhan sekitar cocok: rumput, pohon ek, semak, bunga liar, ivy.
+
+7. REFERENSI VISUAL
+- Castle Crashers, Dungeon Defenders
+- Stardew Valley (skala dan proporsi)
+- Graveyard Keeper (bangunan abad pertengahan gelap)
+- Kingdom: New Lands / Two Crowns
+- Terraria (batu dan material bawah tanah)
+- Aset: Ninja Adventure Asset Pack, Sprout Lands, Cute Fantasy RPG Pack,
+  Tiny Swords (free, itch.io, sangat cocok), Kenney Tiny Dungeon.
+
+8. ATURAN UNTUK AI
+- Setiap bangunan harus mengikuti tema abad pertengahan.
+- Wajib pakai palet warna yang ditentukan.
+- Periksa: apakah terlihat abad pertengahan? Jika tidak, perbaiki.
+- Semua bangunan konsisten satu sama lain.
+- Jangan mencampur aset dari tema berbeda.
+
+================================================================================
+🌳 SISTEM ANIMASI DUNIA (WAJIB — DUNIA HARUS TERASA HIDUP)
+================================================================================
+
+Dunia tidak boleh statis. Semua elemen lingkungan harus punya animasi halus.
+
+1. POHON
+- Bergoyang pelan (idle sway) — daun dan cabang bergerak pelan, 2-4 frame.
+- Bergoyang saat ditebang — animasi getar saat dipukul axe.
+- Berubah warna saat musim — hijau (Spring/Summer), oranye/kuning (Fall),
+  putih/salju (Winter).
+- Daun jatuh — partikel daun jatuh pelan di musim Fall.
+- Buah muncul — pohon buah menampilkan buah saat siap panen.
+
+2. RUMPUT & TANAMAN
+- Rumput bergoyang — semua tile rumput animasi sway pelan, frame berbeda
+  per tile agar tidak sinkron.
+- Bunga bergoyang pelan.
+- Tanaman pertanian bergoyang, berubah visual per tahap pertumbuhan.
+- Semak bergoyang.
+
+3. AIR
+- Air beriak — tile air animasi riak pelan, 4-6 frame loop, frame berbeda
+  per tile.
+- Gelombang di tepi — animasi gelombang kecil di tepi pantai/danau.
+- Refleksi — air memantulkan langit (warna berubah sesuai waktu).
+- Air terjun — animasi air jatuh.
+- Sungai mengalir — tile sungai animasi mengalir.
+
+4. IKAN
+- Ikan berenang — ikan di air bergerak pelan, kadang muncul di permukaan.
+- Bayangan ikan — bayangan terlihat di bawah permukaan air.
+- Ikan melompat — kadang ikan melompat di danau/sungai.
+- Ikan bereaksi saat dipancing — ikan mendekat saat pemain memancing.
+
+5. RAWA
+- Kabut rawa — partikel kabut pelan di area rawa.
+- Gelembung rawa — gelembung muncul dari air rawa.
+- Tanaman rawa bergoyang — alang-alang, lotus, tanaman rawa.
+- Air rawa berlumpur — warna hijau kecoklatan, animasi lebih lambat.
+- Kodok melompat — kodok di rawa melompat sesekali.
+- Kunang-kunang — partikel kunang-kunang di rawa saat malam.
+
+6. LINGKUNGAN LAIN
+- Awan bergerak — awan di langit bergerak pelan.
+- Kupu-kupu — terbang di area bunga (siang hari).
+- Burung terbang — melintas di langit sesekali.
+- Daun tertiup angin — partikel daun kecil.
+- Obor berkedip — api obor animasi flicker, 4-6 frame.
+- Lentera berkedip — lentera gantung animasi.
+- Bendera berkibar — bendera di menara berkibar pelan.
+- Asap cerobong — asap dari cerobong rumah (partikel).
+- Air mancur — air mancur batu (animasi + partikel).
+- Salju turun — partikel salju di Winter.
+- Hujan turun — partikel hujan + ripple di tanah.
+- Petir — kilat sesekali saat badai.
+
+7. ANIMASI ENTITY
+- Hewan berjalan — 4 arah x 3-4 frame walking.
+- Hewan makan — animasi makan saat hewan ternak diberi makan.
+- Hewan tidur — animasi tidur di malam hari.
+- Ikan berenang — 4 arah x 3 frame swimming.
+- Burung terbang — 2 arah x 3 frame flying.
+- Kodok melompat — animasi lompat 4-6 frame.
+- NPC berjalan — 4 arah x 3-4 frame walking.
+- NPC bekerja — animasi kerja (pedagang, pandai besi).
+- Musuh berpatroli dan menyerang.
+
+CARA IMPLEMENTASI:
+
+Godot:
+- AnimatedSprite2D untuk entity dan objek beranimasi.
+- TileMapLayer + AnimatedTile untuk tile beranimasi.
+- GPUParticles2D atau CPUParticles2D untuk partikel.
+- Shader untuk efek global (air, refleksi, warna musim).
+- Tween untuk animasi halus (pohon, bendera).
+- AnimationPlayer untuk animasi kompleks (air terjun, air mancur).
+
+Unity:
+- Animator + Animation Clip untuk entity dan objek.
+- Tilemap + Animated Tile untuk tile beranimasi.
+- Particle System untuk partikel.
+- Shader Graph untuk efek global.
+- DOTween untuk animasi halus.
+- Animator Controller untuk animasi kompleks.
+
+ATURAN ANIMASI:
+- Semua animasi halus dan pelan.
+- Frame rate: lingkungan 4-8 FPS, entity 8-12 FPS, partikel 12-24 FPS.
+- Animasi di-pause saat build mode (opsional).
+- Animasi LOD: objek jauh animasi lebih jarang.
+- Konsisten dengan gaya pixel art Stardew.
+- Jangan animasi berlebihan.
+
+PRIORITAS:
+
+Wajib:
+1. Pohon bergoyang
+2. Rumput bergoyang
+3. Air beriak
+4. Ikan berenang
+5. Obor/lentera berkedip
+6. Hewan berjalan
+7. NPC berjalan
+
+Penting:
+8. Daun jatuh (Fall)
+9. Salju turun (Winter)
+10. Hujan
+11. Kabut rawa
+12. Kupu-kupu
+13. Awan bergerak
+14. Asap cerobong
+15. Bendera berkibar
+
+Opsional:
+16. Kunang-kunang
+17. Ikan melompat
+18. Kodok melompat
+19. Gelembung rawa
+20. Air mancur
+21. Air terjun
+22. Petir
+23. Burung terbang
+
+================================================================================
+🕐 SISTEM WAKTU REAL-TIME (ZONA WAKTU ASLI)
+================================================================================
+
+Game sinkron dengan waktu asli perangkat. Malam di Indonesia = malam di game.
+
+PRINSIP:
+- Ambil waktu dari perangkat (bukan server, game offline).
+- Zona waktu perangkat sebagai acuan (WIB, WITA, WIT, dll).
+- Jam game = jam asli perangkat, skala 1:1.
+- Tanggal, bulan, tahun mengikuti tanggal asli.
+- Musim dipetakan dari bulan asli (opsional offset).
+
+GODOT:
+```gdscript
+var waktu = Time.get_time_dict_from_system()
+var tz = Time.get_time_zone_from_system()
+var unix = Time.get_unix_time_from_system()
+```
+
+UNITY:
+```csharp
+DateTime now = DateTime.Now;
+TimeZoneInfo tz = TimeZoneInfo.Local;
+double unix = (DateTime.UtcNow - new DateTime(1970,1,1)).TotalSeconds;
+```
+
+SIKLUS SIANG-MALAM:
+- 06:00-18:00 = siang
+- 18:00-06:00 = malam
+- Transisi fajar 05:00-07:00, senja 17:00-19:00 (langit oranye/pink)
+- Jam game di HUD ("20:30", "Hari Senin, 28 Des")
+- Lighting dinamis: CanvasModulate + Light2D (Godot) / 2D Light + CanvasModulate
+  (Unity)
+
+OFFLINE PROGRESSION:
+- Simpan timestamp Unix terakhir.
+- Saat dibuka, hitung selisih, terapkan ke tanaman, fermentasi, cooldown
+  node, produksi hewan, musim, cuaca.
+- Batas offline: tanaman bisa mati (kecuali offline protection aktif).
+
+MODE WAKTU (di Setting):
+- Real-Time Sync (default): 1:1
+- Real-Time Scaled: dipercepat
+- Manual: atur sendiri
+- Pause saat background
+
+KALENDER & MUSIM:
+- Tanggal = tanggal asli.
+- Musim: Maret-Mei=Spring, Juni-Agustus=Summer, Sept-Nov=Fall, Des-Feb=Winter.
+- Setting "musim asli" atau "musim terpisah".
+
+DAMPAK:
+- Tanaman: tumbuh di musim sesuai.
+- Cuaca: procedural mengikuti musim.
+- NPC: jadwal mengikuti jam.
+- Hewan: diurnal/nokturnal.
+- Musuh: lebih banyak malam.
+- Lighting: obor penting malam.
+- Save: timestamp Unix di world_meta.json.
+
+UI JAM:
+- HUD pojok kanan atas: jam, tanggal, musim, cuaca, ikon matahari/bulan.
+
+EDGE CASES:
+- Zona waktu berubah: ambil zona baru saat dibuka.
+- DST: handle otomatis.
+- Jam perangkat salah: beri catatan di setting.
+- Pemain mau main siang tapi malam: opsi Mode Manual.
+
+================================================================================
+🎨 GAYA VISUAL: PIXEL ART STARDEW VALLEY
+================================================================================
+
+Bukan 2D pixel art generik. Gaya visual mengikuti Stardew Valley:
+
+- Perspektif: top-down 3/4 (kamera miring ~30-45°). Terlihat sisi depan
+  bangunan, wajah karakter, batang pohon.
+- Ukuran: tile 16x16, karakter 16x32, item 16x16, bangunan multi-tile.
+  Scale 3x-4x nearest-neighbor.
+- Outline: gelap (dark brown/navy, bukan hitam pekat).
+- Shading: 2-3 tone per warna, pixel clustering, tanpa gradien halus.
+  Highlight kiri-atas, shadow kanan-bawah.
+- Palet: hangat, earthy, saturasi sedang, konsisten. Indexed 8-16 warna.
+- Detail lingkungan: rumput bervariasi, bunga liar, batu kecil, ranting,
+  jamur, genangan air. Transisi bioma halus. Animasi pohon, air, rumput,
+  kupu-kupu, awan.
+- Karakter: 4 arah, 3-4 frame walking, animasi tool use, emote.
+- UI pixel art: font pixel (Silkscreen/Press Start 2P), border kayu/batu,
+  slot inventory dengan border, ikon 16x16. Border rarity: common abu,
+  uncommon hijau, rare biru, epic ungu, legendary emas.
+- Referensi: Stardew Valley, Terraria, Celeste, Hyper Light Drifter.
+- JANGAN: flat vector yang di-pixel-kan, 8-bit sederhana, 3D low-poly,
+  anime/chibi bukan pixel art.
+- Aset: Sprout Lands, Cozy People, Modern Interiors, Ninja Adventure,
+  Cute Fantasy RPG Pack, Sprout Lands UI Pack, Tiny Swords (abad pertengahan).
+
+ATURAN KONSISTENSI ASET PNG:
+Semua aset PNG harus sejalan dengan tema — palet warna cocok dengan
+arsitektur abad pertengahan dan pixel art Stardew. Jangan mencampur aset
+dari tema berbeda. Jika perlu, palet-swap agar konsisten.
+
+================================================================================
+🌍 SISTEM DUNIA
+================================================================================
+
+- Chunk: 32x32 tile, radius 3-4 (bisa diatur).
+- Procedural generation: seed deterministik, Perlin/Simplex noise.
+- Bioma: hutan, padang rumput, gurun, salju, rawa, gua dangkal, gua dalam,
+  area lava, pantai, sungai, danau.
+- Streaming: chunk di-unload saat jauh, di-load saat dekat, object pooling.
+  Buffer 2-3 layar sebelum unload.
+- Reruntuhan: 3 lapis (makro kepadatan peradaban -> prefab struktur ->
+  noise erosi). Semua abad pertengahan. Blueprint eksklusif di peti.
+
+================================================================================
+🧍 SISTEM PEMAIN
+================================================================================
+
+- Gerakan 8 arah, collision tilemap.
+- Status: HP, Stamina, Hunger, Energy.
+- Inventory grid 24-36 slot, hotbar 8 slot, equipment slot 9.
+- Skill: Mining, Farming, Cooking, Crafting, Combat, Fishing, Building.
+- Waktu: mengikuti zona waktu asli perangkat. Musim mengikuti bulan asli.
+- Day/night: siang 06:00-18:00, malam 18:00-06:00, transisi fajar/senja.
+- Orientasi: landscape wajib. Input mode: auto-detect.
+
+================================================================================
+⛏️ SISTEM MINING & RESOURCE
+================================================================================
+
+| Tier | Material                  | Sumber              | Alat                  |
+|------|---------------------------|---------------------|-----------------------|
+| 0    | Kayu, Stik                | Pohon, ranting      | Tangan / Axe kayu     |
+| 1    | Batu, Batu Bara           | Tambang batu        | Pickaxe kayu/batu     |
+| 2    | Bijih Tembaga, Bijih Besi | Tambang dalam       | Pickaxe batu/besi     |
+| 3    | Bijih Emas, Kristal       | Gua dalam           | Pickaxe besi          |
+| 4    | Obsidian, Bijih Kuno      | Gua lava/reruntuhan | Pickaxe emas          |
+
+Node respawn: umum setelah beberapa hari game, langka setelah 1 musim atau
+tidak respawn. Cooldown disimpan di delta save (dikurangi saat offline).
+
+================================================================================
+🎒 SISTEM ITEM & RARITY
+================================================================================
+
+```
+Item {
+  id, nama, deskripsi,
+  tipe: material|tool|weapon|armor|food|seed|blueprint|placeable|misc,
+  rarity: common|uncommon|rare|epic|legendary,
+  stack_max, sprite, stats, affix, sell_price, tags
+}
+```
+
+- Weighted random: common 70, uncommon 20, rare 7, epic 2, legendary 1.
+- Pity timer: gagal rare+ -> bobot naik 5%, setelah 20 percobaan dijamin
+  rare+.
+- Affix: item rare+ punya 1-3 affix acak (+attack speed, +mining speed,
+  +luck).
+- Spawn per biome/kedalaman: item langka hanya di gua dalam, reruntuhan,
+  area lava.
+
+ITEM LENGKAP MINIMAL:
+- Material: kayu, stik, batu, batu bara, bijih tembaga/besi/emas, kristal,
+  obsidian, ingot tembaga/besi/emas, kulit, benang, kain, kaca, pasir,
+  tanah liat, batu akik.
+- Tools: axe, pickaxe, hoe, sickle, watering can (tembaga/besi/emas),
+  fishing rod, bucket, shears, ladder, torch.
+- Weapon: pedang (kayu/tembaga/besi/emas/kuno), panah, busur, kapak perang,
+  tongkat sihir.
+- Armor: baju kulit, baju besi, jubah, helm (kayu/tembaga/besi/emas),
+  perisai, sepatu, sarung tangan.
+- Food: roti, kue, daging panggang, ikan asap, sup sayur, keju, madu, telur,
+  susu, buah, sayur.
+- Seed: gandum, kentang, wortel, jagung, labu, bibit pohon buah, bibit kuno.
+- Placeable: workbench, furnace, anvil, millstone, oven, cooking pot, smoker,
+  fermenter, chest, barrel, fence, pintu, dinding (kayu/batu/besi/kuno),
+  lantai, tangga, obor, tempat tidur.
+- Blueprint: dinding batu kuno, menara pengawas, pedang kuno, kuil kecil.
+
+================================================================================
+🔨 SISTEM CRAFTING
+================================================================================
+
+```
+Resep {
+  id, bahan: [{item, jumlah}], hasil: {item, jumlah},
+  station: hands|workbench|furnace|anvil|millstone|oven|cooking_pot|smoker|fermenter,
+  butuh_blueprint, waktu_craft, unlock_condition
+}
+```
+
+Stasiun: hands, workbench, furnace, anvil, millstone, oven, cooking pot,
+smoker, fermenter.
+
+Aturan: UI tampilkan resep bisa dibuat (terang) vs tidak (redup). Resep
+terkunci sampai stasiun/blueprint ditemukan. Crafting butuh waktu (progress
+bar), bisa queue sequential/parallel, bisa dibatalkan. Waktu craft mengikuti
+waktu game real-time.
+
+CONTOH RESEP:
+
+Hands:
+- Stik: 1 kayu -> 2 stik
+- Obor: 1 stik + 1 batu bara
+
+Workbench:
+- Workbench: 10 kayu + 4 stik
+- Pickaxe kayu: 3 kayu + 2 stik
+- Axe kayu: 3 kayu + 2 stik
+- Hoe: 2 kayu + 1 batu + 1 stik
+- Chest: 8 kayu
+- Fence: 4 kayu
+- Pintu kayu: 6 kayu
+- Dinding kayu: 4 kayu
+- Lantai kayu: 2 kayu
+- Watering can tembaga: 4 ingot tembaga + 1 stik
+- Fishing rod: 3 stik + 2 benang
+- Ladder: 7 stik
+
+Furnace:
+- Furnace: 20 batu + 4 kayu + 5 batu bara
+- Ingot tembaga: 1 bijih tembaga + 1 batu bara
+- Ingot besi: 1 bijih besi + 1 batu bara
+- Ingot emas: 1 bijih emas + 1 batu bara
+- Kaca: 1 pasir + 1 batu bara
+- Daging panggang: 1 daging
+
+Anvil:
+- Anvil: 5 ingot besi
+- Pickaxe besi: 3 ingot besi + 2 stik
+- Pickaxe emas: 3 ingot emas + 2 stik
+- Axe besi: 3 ingot besi + 2 stik
+- Pedang besi: 2 ingot besi + 1 stik
+- Pedang emas: 3 ingot emas + 1 stik
+- Armor besi: 8 ingot besi
+- Helm besi: 5 ingot besi
+- Perisai: 6 kayu + 2 ingot besi
+- Bucket: 3 ingot besi
+- Shears: 2 ingot besi
+- Baju kulit: 5 kulit + 2 benang
+
+Millstone: Tepung: 3 gandum
+
+Oven:
+- Roti: 3 tepung + 1 air
+- Kue: 2 tepung + 1 telur + 1 susu + 1 madu
+
+Cooking Pot:
+- Sup sayur: 2 sayur + 1 garam + 1 air
+- Rebusan daging: 1 daging + 1 sayur + 1 air
+
+Smoker:
+- Ikan asap: 1 ikan + 1 batu bara
+- Daging asap: 1 daging + 1 batu bara
+
+Fermenter:
+- Keju: 1 susu (2 hari game)
+- Wine: 3 buah (3 hari game)
+
+Blueprint:
+- Dinding batu kuno: 10 batu + 2 ingot besi + blueprint
+- Menara pengawas: 30 batu + 10 kayu + 5 ingot besi + blueprint
+- Pedang kuno: 3 ingot besi + 1 kristal + blueprint
+- Kuil kecil: 50 batu + 10 ingot besi + 5 kristal + blueprint
+
+================================================================================
+🌱 SISTEM PERTANIAN
+================================================================================
+
+```
+Bibit {
+  id, tanaman_hasil, waktu_tumbuh (hari), musim: [],
+  butuh_air, hasil_panen: {item, jumlah_min, jumlah_max},
+  bibit_kembali, butuh_lahan: normal|luas|pohon
+}
+```
+
+| Bibit         | Waktu   | Musim         | Hasil                        |
+|---------------|---------|---------------|------------------------------|
+| Gandum        | 4 hari  | Spring,Summer | 2-3 gandum + 1 bibit         |
+| Kentang       | 6 hari  | Spring, Fall  | 2-4 kentang                  |
+| Wortel        | 3 hari  | Spring        | 1-2 wortel                   |
+| Jagung        | 10 hari | Summer        | 2-3 jagung                   |
+| Labu          | 12 hari | Fall          | 1 labu                       |
+| Pohon buah    | 20 hari | Semua         | Buah tiap musim              |
+| Bibit kuno    | 15 hari | Semua         | Item langka (dari reruntuhan)|
+
+Mekanisme: cangkul (Hoe) -> tanam -> siram (Watering Can) tiap hari -> tunggu
+-> panen. Musim, air, cuaca, pupuk (mempercepat 20-50%), kesuburan tanah
+memengaruhi. Hujan otomatis menyiram. Badai merusak, salju membekukan.
+
+Musim mengikuti bulan asli. Offline progression: tanaman tumbuh atau mati
+sesuai hari terlewat.
+
+Cara dapat bibit: beli dari pedagang, temukan di dunia, panen menghasilkan
+bibit, semak liar.
+
+================================================================================
+🍖 SISTEM MAKANAN & COOKING
+================================================================================
+
+- Makanan mengisi Hunger + buff sementara (roti +stamina, sup +regenerasi
+  HP, kue +speed, daging +strength), durasi 5-30 menit real-time.
+- Rantai: gandum->tepung->roti, susu+telur+tepung+madu->kue, sayur+garam+air
+  ->sup, ikan+batu bara->ikan asap, susu->keju.
+- Fermentasi mengikuti waktu real-time: keju 2 hari, wine 3 hari.
+
+================================================================================
+🏠 SISTEM BUILDING (KREATIF + ABAD PERTENGAHAN)
+================================================================================
+
+3 layer independen: Floor, Wall, Object.
+
+Auto-tiling dinding: Terrain Set (Godot) / Rule Tile (Unity).
+
+Arsitektur abad pertengahan: semua tile dinding, lantai, atap, pintu, jendela,
+furnitur harus mengikuti tema abad pertengahan.
+
+Interior — Cutaway: rumah dibangun langsung di dunia. Saat pemain di dalam,
+atap + dinding belakang transparan (modulate.a = 0.3 atau 0). Saat keluar,
+kembali 1.0.
+
+Room detection (flood fill): saat dinding tertutup, flood fill dari tile
+lantai, berhenti di dinding. Room valid jika tertutup penuh (minimal 3x3,
+ada minimal 1 pintu, tidak ada air/lava). Room dipakai untuk cutaway,
+lighting interior, spawn NPC, save.
+
+Hybrid placement furnitur: snap ke grid, rotasi 90° (tombol R), offset
+setengah tile (tahan Shift).
+
+Tool building: Build, Erase, Paint, Eyedropper, Rotate, Undo/Redo, Blueprint
+Mode.
+
+Build Mode: tombol B, kursor jadi ghost preview. Jam game tetap jalan
+(opsional pause).
+
+UI building: palette kiri (Lantai, Dinding, Furnitur, Dekorasi, Struktur,
+Blueprint), search bar, preview kanan, toolbar mode, undo/redo.
+
+Furnitur abad pertengahan: meja kayu ukir, kursi, peti besi, obor dinding,
+tempat tidur jerami, karpet, lukisan, rak buku, tong, ember, lentera, kuali,
+landasan, dll.
+
+```
+Furnitur {
+  id, nama, tipe: functional|decorative|storage|lighting|furniture,
+  sprite, size: Vector2i, rotatable, offset_allowed,
+  collision, interactable, tags: []
+}
+```
+
+Save building: delta per chunk.
+
+================================================================================
+🗺️ SISTEM PETA & MINIMAP
+================================================================================
+
+World Map Cache: render chunk ke ImageTexture/Texture2D saat dimuat, simpan
+ke disk chunk_x_y.png. Fog of war untuk area belum dijelajahi. Marker/waypoint
+disimpan terpisah. Zoom 3-4 level. Buka dengan M.
+
+Minimap real-time: CanvasLayer + Control kustom (Godot) / UI Canvas + Image
+(Unity). Radius 2 layar. Ikon: pemain, hewan, NPC, bangunan, reruntuhan,
+waypoint. Indikator arah gerak: panah kecil. Warna status: merah agresif,
+hijau netral, kuning NPC.
+
+Waypoint: simpan koordinat rumah/lokasi penting. Kompas HUD. Daftar waypoint
+bisa tambah/hapus/rename.
+
+Discovery system: setiap bangunan/POI punya discovered (bool). Saat pemain
+masuk radius 1 layar, jadi true dan disimpan. Bangunan discovered muncul di
+world map.
+
+================================================================================
+🐾 SISTEM ENTITY
+================================================================================
+
+Hewan liar (procedural per chunk, deterministik): kelinci, rusa, babi hutan,
+burung, ikan, kodok, kelelawar. AI: wander, flee jika dekat. Aktivitas
+mengikuti jam game real-time (diurnal/nokturnal).
+
+Hewan ternak (persisten): ayam, sapi, domba, kuda, bebek. Bisa dijinakkan
+dengan makan. Butuh kandang. Hasilkan telur, susu, wol. Posisi disimpan.
+Produksi mengikuti waktu real-time.
+
+NPC: pedagang, NPC desa, NPC reruntuhan. Jadwal harian mengikuti jam
+real-time (pagi rumah, siang pasar, malam rumah).
+
+Musuh: serigala, babi hutan besar, ular, kelelawar, slime, golem batu, mayat
+hidup, penjaga kerajaan, bos (golem kuno, raja mayat). Combat: serang, blok,
+dodge. Loot: material, item langka.
+
+Simulasi bertingkat (LOD): dekat = penuh; agak jauh = disederhanakan, update
+2-5x/detik; jauh = status abstrak.
+
+Animasi entity: hewan berjalan 4 arah, ikan berenang, burung terbang, kodok
+melompat, NPC berjalan, musuh berpatroli/menyerang.
+
+================================================================================
+💬 SISTEM DIALOG & QUEST (WAJIB — DETAIL)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. DIALOG SYSTEM
+--------------------------------------------------------------------------------
+
+1.1 NPC punya dialog tree (pohon dialog):
+    - Node dialog: { id, speaker, text_id, choices[], next_id, condition }
+    - choices: [{ text_id, next_id, condition, action }]
+    - action: beri item, buka shop, mulai quest, selesai quest, dll
+    - condition: cek flag, item, quest state, waktu, cuaca, dll
+
+1.2 Dialog UI:
+    - Kotak dialog di bawah layar (landscape).
+    - Nama speaker + portrait (opsional).
+    - Teks dialog (bisa multi-baris).
+    - Pilihan dialog (tombol, bisa di-tap/klik).
+    - Indikator "lanjut" (segitiga kecil berkedip).
+    - Bisa di-skip dengan tombol interact.
+
+1.3 Dialog lokalized (Indonesia / English):
+    - Semua dialog pakai key (dialog_npc_merchant_01).
+    - File lokalisasi: dialog_id.csv / dialog_en.csv.
+
+1.4 Jenis NPC:
+    - Pedagang: dialog + buka shop.
+    - NPC desa: dialog + quest.
+    - NPC reruntuhan: dialog + beri blueprint (jika quest selesai).
+
+--------------------------------------------------------------------------------
+2. QUEST SYSTEM
+--------------------------------------------------------------------------------
+
+2.1 Quest structure:
+    - Quest { id, title_id, description_id, type, objectives[], rewards[],
+      prerequisite, time_limit }
+    - Type: main, side, daily, repeatable
+    - Objectives: { type: collect|kill|craft|build|talk|explore|catch,
+      target, amount, progress }
+    - Rewards: { exp, item[], gold, blueprint, quest_unlock }
+
+2.2 Jenis quest:
+    - Collect: kumpulkan X item (misal "Kumpulkan 10 kayu").
+    - Kill: bunuh X musuh (misal "Bunuh 5 serigala").
+    - Craft: craft X item (misal "Craft 1 pedang besi").
+    - Build: bangun struktur (misal "Bangun workbench").
+    - Talk: bicara dengan NPC (misal "Bicara dengan pedagang").
+    - Explore: kunjungi lokasi (misal "Temukan reruntuhan kastil").
+    - Catch: tangkap X ikan (misal "Tangkap 3 ikan").
+
+2.3 Quest log UI:
+    - Tab: Active / Completed / Failed.
+    - Daftar quest dengan progress bar.
+    - Detail quest: deskripsi, objectives, rewards.
+    - Tombol "Track" untuk aktifkan quest (tampil di HUD).
+
+2.4 Quest HUD:
+    - Quest aktif tampil di pojok kanan atas (di bawah jam).
+    - Progress: "Kumpulkan kayu: 3/10".
+    - Bisa di-toggle on/off di Settings > Gameplay.
+
+2.5 Quest completion:
+    - Otomatis selesai saat semua objectives tercapai.
+    - Notifikasi "Quest selesai!" + rewards.
+    - NPC quest: kembali ke NPC untuk klaim reward.
+
+--------------------------------------------------------------------------------
+3. SHOP/TRADING SYSTEM
+--------------------------------------------------------------------------------
+
+3.1 Pedagang punya daftar item yang dijual:
+    - { item_id, price_buy, price_sell, stock, restock_time }
+    - Stock terbatas, restock setiap hari game (atau setiap musim).
+    - Item langka di pedagang tertentu (misal bibit kuno di NPC reruntuhan).
+
+3.2 UI shop:
+    - Kiri: daftar item pedagang (nama, harga, stock).
+    - Kanan: inventory pemain (nama, jumlah, harga jual).
+    - Tombol "Beli" / "Jual".
+    - Info gold pemain.
+    - Filter: kategori, harga, stock.
+
+3.3 Aturan trading:
+    - Harga beli > harga jual (margin).
+    - Item langka: harga jual lebih tinggi.
+    - Bisa barter (opsional): tukar item dengan item.
+
+================================================================================
+🎣 SISTEM FISHING (WAJIB — DETAIL)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. MEKANISME MEMANCING
+--------------------------------------------------------------------------------
+
+1.1 Pemain memegang fishing rod, klik/tap di air -> casting.
+1.2 Setelah cast, tunggu 2-5 detik (random) -> ada ikan mendekat.
+1.3 Saat ikan menggigit (notifikasi "!"), pemain harus klik/tap cepat ->
+    minigame fishing.
+1.4 Minigame: bar vertikal dengan ikan di posisi tertentu, pemain atur
+    posisi "hook" (naik/turun) agar sejajar dengan ikan. Waktu terbatas
+    (5-10 detik).
+1.5 Jika berhasil -> dapat ikan (weighted loot table per biome/kedalaman).
+1.6 Jika gagal -> ikan lepas, rod bisa rusak (opsional).
+
+--------------------------------------------------------------------------------
+2. IKAN & LOOT TABLE
+--------------------------------------------------------------------------------
+
+2.1 Jenis ikan per biome:
+    - Sungai: ikan mas, ikan trout, ikan lele.
+    - Danau: ikan bass, ikan kakap, ikan nila.
+    - Pantai: ikan salmon, ikan tuna, ikan hiu kecil.
+    - Rawa: ikan gabus, ikan bawal, ikan kuno (langka).
+    - Gua: ikan buta, ikan kristal (langka).
+
+2.2 Loot table:
+    - Common: 60% (ikan umum).
+    - Uncommon: 25%.
+    - Rare: 10%.
+    - Epic: 4%.
+    - Legendary: 1% (ikan kuno / ikan emas).
+
+2.3 Ikan bisa:
+    - Dimasak (ikan asap, sup ikan).
+    - Dijual.
+    - Dikoleksi (achievement "Kolektor Ikan").
+    - Dipajang (placeable).
+
+--------------------------------------------------------------------------------
+3. FISHING UI
+--------------------------------------------------------------------------------
+
+3.1 Minigame UI:
+    - Bar vertikal di tengah layar.
+    - Ikon ikan (bergerak acak naik/turun).
+    - Ikon hook (pemain kontrol).
+    - Progress bar "catch" (naik saat hook sejajar ikan).
+    - Timer.
+
+3.2 Fishing HUD:
+    - Ikon fishing rod di hotbar.
+    - Info "Ikan menggigit!" saat ikan gigit.
+    - Notifikasi hasil tangkapan.
+
+--------------------------------------------------------------------------------
+4. ATURAN FISHING UNTUK AI
+--------------------------------------------------------------------------------
+
+- Fishing system WAJIB ada di Tahap 7.
+- Minigame fishing WAJIB ada (bukan cuma random).
+- Ikan per biome (minimal 3 jenis per biome).
+- Loot table weighted (common/uncommon/rare/epic/legendary).
+- Ikan bisa dimasak, dijual, dikoleksi.
+- Achievement "Kolektor Ikan" (tangkap 10/25/50 jenis ikan).
+- Fishing rod bisa di-upgrade (tembaga -> besi -> emas) untuk
+  memperbesar area hook / mengurangi waktu tunggu.
+
+================================================================================
+🎨 UI/UX + SETTINGS LENGKAP
+================================================================================
+
+HUD: hotbar 8 slot, status bar (HP, Stamina, Hunger, Energy), minimap pojok
+kanan atas, kompas waypoint, jam & tanggal real-time, ikon buff, quest
+aktif (bisa di-toggle).
+
+Inventory UI: grid 24-36 slot drag & drop, equipment slot 9 terpisah, tab
+(Inventory, Equipment, Crafting, Map, Waypoint, Settings), tooltip hover,
+border warna rarity.
+
+Crafting UI: daftar resep kiri, detail bahan kanan, filter (station, tier,
+bisa dibuat), tombol craft, progress bar, resep terkunci redup + ikon gembok
++ tooltip.
+
+Map UI: world map pan & zoom, tampilkan chunk dijelajahi, waypoint klik kanan
+tambah, klik edit/hapus, filter marker.
+
+SETTINGS LENGKAP (WAJIB ADA):
+
+Tab Graphics (tampilkan "Wildhearth" + "© fr3velora" di footer):
+- Orientasi: Landscape (wajib) — info
+- Kualitas tekstur: Low / Medium / High
+- Jarak pandang (view distance): 1 layar / 2 layar / 3 layar
+- Radius chunk: 2 / 3 / 4 chunk (info: "Lebih besar = lebih luas tapi
+  lebih berat")
+- Partikel: On / Off / Low
+- Animasi dunia: On / Off / Low
+- Batas FPS: 30 / 60 / Unlimited
+- VSync: On / Off
+- Fullscreen / Windowed
+- Resolusi (jika windowed)
+- Preview mini: tampilkan FPS saat ini di samping setting
+
+Tab Audio:
+- Master volume (slider 0-100)
+- Music volume (slider)
+- SFX volume (slider)
+- Ambient volume (slider)
+- Mute all (toggle)
+
+Tab Gameplay:
+- Mode waktu: Real-Time Sync / Real-Time Scaled / Manual
+- Skala waktu (jika Scaled): 1x / 2x / 3x
+- Musim: Asli / Terpisah (mulai dari Spring)
+- Offline protection: On / Off (tanaman tidak mati saat offline)
+- Auto-save interval: 5 menit / 10 menit / Off
+- Difficulty: Normal / Hard / Peaceful
+- Quest HUD: On / Off
+- Tutorial: On / Off (bisa muncul lagi jika di-reset)
+- Language: Indonesia / English
+
+Tab Controls:
+- Input Mode: Auto / Touch / Keyboard
+- Touch Layout (jika Touch Mode aktif): ukuran tombol, posisi joystick,
+  opacity, toggle per tombol, reset
+- Keyboard Bindings (jika Keyboard Mode aktif): movement, interact,
+  inventory, map, craft, build, pause, hotbar 1-8, reset
+- Hint Keyboard: On / Off, ukuran
+- Gamepad: On / Off, bindings
+
+Tab About (WAJIB — branding utama):
+- Judul: "Wildhearth"
+- Subtitle: "Survival-Mining Pixel Art Dunia Tanpa Batas"
+- Versi: 0.1.0 (naikkan tiap tahap)
+- Creator: "© fr3velora"
+- "Wildhearth © 2025 fr3velora. All rights reserved."
+- Credits: engine, asset packs, sound, dll
+- Changelog: daftar perubahan per versi
+- Link ke itch.io / Play Store (jika ada)
+- Tombol "Lihat Lisensi"
+- Tombol "Reset First Launch"
+- Tombol "Reset Tutorial"
+
+TAB INI WAJIB ADA SEJAK TAHAP 1. Tampilkan branding di setiap tab settings
+(footer kecil).
+
+Font pixel: Silkscreen / Press Start 2P.
+
+================================================================================
+🔊 SISTEM AUDIO (WAJIB — DETAIL)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. SFX (Sound Effects)
+--------------------------------------------------------------------------------
+
+SFX wajib untuk aksi berikut:
+- Footstep (per bioma: rumput, batu, kayu, salju, air, rawa)
+- Mining (pukul batu, pukul bijih, pukul pohon)
+- Chopping (tebang pohon)
+- Crafting (selesai craft, gagal craft)
+- Building (place tile, erase tile, place furnitur)
+- Combat (serang, kena, blok, dodge, musuh mati)
+- UI (klik, hover, buka menu, tutup menu, notifikasi, error)
+- Fishing (cast, gigit, tangkap, gagal)
+- Farming (cangkul, tanam, siram, panen)
+- Cooking (masak, selesai, gagal)
+- Pickup (ambil item, ambil gold)
+- Level up (naik skill)
+- Quest (mulai, selesai, gagal)
+- Weather (hujan, badai, salju, angin)
+- Ambient object (obor, air, angin, burung, kodok)
+
+--------------------------------------------------------------------------------
+2. BGM (Background Music)
+--------------------------------------------------------------------------------
+
+BGM wajib untuk:
+- Main menu (theme music, cozy/medieval)
+- Day (harian, ceria)
+- Night (malam, tenang/misterius)
+- Dungeon/gua (tegang, misterius)
+- Boss (epik, intens)
+- Fishing (tenang)
+- Reruntuhan (misterius, epik)
+- Desa (hangat, cozy)
+- Musim (Spring ceria, Summer hangat, Fall melankolis, Winter dingin)
+
+--------------------------------------------------------------------------------
+3. AMBIENT
+--------------------------------------------------------------------------------
+
+Ambient wajib untuk:
+- Hutan (burung, angin, daun)
+- Gua (tetes air, gema, kelelawar)
+- Rawa (kodok, angin, gelembung)
+- Desa (ayam, anjing, aktivitas)
+- Pantai (ombak, burung laut)
+- Gunung (angin kencang)
+- Malam (jangkrik, burung hantu)
+- Hujan (hujan, guntur)
+- Badai (angin kencang, guntur)
+- Salju (angin dingin)
+
+--------------------------------------------------------------------------------
+4. ATURAN AUDIO
+--------------------------------------------------------------------------------
+
+- Format: OGG untuk BGM dan ambient (loop), WAV untuk SFX pendek.
+- Kompres audio agar ukuran APK tidak terlalu besar.
+- Volume default: Master 80%, Music 60%, SFX 80%, Ambient 60%.
+- Audio di-pause saat game di-pause (kecuali menu music).
+- Audio fade in/out saat transisi scene (0.5 detik).
+- Audio LOD: SFX jauh lebih pelan atau tidak terdengar (opsional).
+- BGM crossfade saat transisi (day -> night, dsb).
+- Jangan pakai audio yang melanggar hak cipta. Gunakan free/CC0 audio
+  atau buat sendiri.
+
+--------------------------------------------------------------------------------
+5. AUDIO MANAGER (AUTOLOAD)
+--------------------------------------------------------------------------------
+
+Godot: Autoload "AudioManager.gd" dengan:
+- play_sfx(name), play_bgm(name), play_ambient(name)
+- set_volume(bus, value)
+- fade_out_bgm(duration), fade_in_bgm(name, duration)
+- stop_all()
+
+Unity: AudioManager singleton dengan fungsi serupa.
+
+================================================================================
+🌦️ SISTEM CUACA (WAJIB — DETAIL)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. JENIS CUACA
+--------------------------------------------------------------------------------
+
+- Clear (cerah): default, langit biru, matahari.
+- Cloudy (berawan): langit abu, matahari tertutup.
+- Rain (hujan): partikel hujan, ripple di tanah, tanaman otomatis disiram.
+- Storm (badai): hujan + petir + angin kencang, tanaman bisa rusak.
+- Snow (salju, Winter): partikel salju, tanah tertutup salju (visual).
+- Fog (kabut): jarak pandang berkurang, terutama pagi/malam.
+- Windy (berangin): daun tertiup, pohon bergoyang lebih kuat.
+
+--------------------------------------------------------------------------------
+2. TRANSISI CUACA
+--------------------------------------------------------------------------------
+
+- Cuaca berubah setiap beberapa jam game (random, weighted by musim).
+- Transisi halus (fade 5-10 detik).
+- Cuaca memengaruhi:
+  - Tanaman (hujan menyiram, badai merusak, salju membekukan).
+  - Lighting (langit lebih gelap saat hujan/badai).
+  - NPC jadwal (NPC desa tidak keluar saat badai).
+  - Hewan (hewan liar bersembunyi saat hujan/badai).
+  - Musuh (musuh tertentu muncul saat badai).
+  - Ambient audio (hujan, badai, salju).
+
+--------------------------------------------------------------------------------
+3. PRAKIRAAN CUACA
+--------------------------------------------------------------------------------
+
+- NPC desa bisa memberi prakiraan cuaca ("Besok akan hujan").
+- Bisa dilihat di HUD (ikon cuaca + prakiraan 1 hari ke depan).
+- Bisa di-check di menu (tab cuaca).
+
+================================================================================
+👹 SISTEM BOS (WAJIB — DETAIL)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. BOS 1: GOLEM KUNO (Gua Dalam)
+--------------------------------------------------------------------------------
+
+- Lokasi: gua dalam (tier 3-4).
+- HP: 500-1000 (skala dengan difficulty).
+- Serangan:
+  - Pukul tanah (area damage).
+  - Lempar batu (ranged).
+  - Stomp (stun area).
+- Fase: 2 fase (fase 2 lebih cepat, serangan baru).
+- Weakness: pickaxe emas / pedang emas.
+- Loot: obsidian, kristal, item langka (weighted), blueprint.
+- Music: boss BGM.
+
+--------------------------------------------------------------------------------
+2. BOS 2: RAJA MAYAT (Reruntuhan Kerajaan)
+--------------------------------------------------------------------------------
+
+- Lokasi: reruntuhan kastil/kerajaan lama.
+- HP: 800-1500.
+- Serangan:
+  - Panggil mayat hidup (minion).
+  - Tebasan pedang (melee).
+  - Sihir gelap (ranged, area).
+- Fase: 3 fase.
+- Weakness: pedang kuno / holy weapon (jika ada).
+- Loot: item legendary, blueprint kuil, kristal.
+
+--------------------------------------------------------------------------------
+3. ATURAN BOS
+--------------------------------------------------------------------------------
+
+- Bos punya arena khusus (ruangan tertutup, tidak bisa keluar).
+- Bos muncul saat pemain masuk arena (trigger).
+- Bos tidak respawn (kecuali game di-reset / new game+).
+- Bos fight: musik berubah, health bar di atas layar.
+- Bos bisa di-pause (pause menu).
+- Bos bisa di-skip jika difficulty Peaceful (opsional).
+
+================================================================================
+🏆 SISTEM ACHIEVEMENT (WAJIB — DETAIL)
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+1. KATEGORI ACHIEVEMENT
+--------------------------------------------------------------------------------
+
+- Mining: tambang 100/500/1000/5000 batu, tambang semua jenis bijih.
+- Farming: panen 10/50/100/500 tanaman, tanam semua jenis bibit.
+- Cooking: masak 10/50/100 makanan, masak semua resep.
+- Crafting: craft 10/50/100 item, craft semua resep.
+- Building: bangun 10/50/100 struktur, bangun rumah lengkap.
+- Exploration: jelajahi 10/50/100/500 chunk, temukan semua bioma.
+- Combat: bunuh 10/50/100/500 musuh, kalahkan semua bos.
+- Fishing: tangkap 10/25/50/100 ikan, tangkap semua jenis ikan.
+- Quest: selesai 5/10/25/50 quest.
+- Collection: kumpulkan 50/100/200/500 item unik.
+- Social: bicara dengan semua NPC, selesai semua quest NPC.
+- Survival: bertahan 1/7/30/100 hari game.
+- Special: achievement tersembunyi (misal "Temukan rahasia kuil", "Bunuh
+  bos tanpa damage").
+
+--------------------------------------------------------------------------------
+2. ACHIEVEMENT UI
+--------------------------------------------------------------------------------
+
+- Tab Achievement di menu (atau di Settings > About).
+- Daftar achievement: ikon, nama, deskripsi, progress, status (locked/
+  unlocked).
+- Notifikasi popup saat achievement unlock (pojok layar).
+- Achievement disimpan di save (global, tidak per save file).
+
+--------------------------------------------------------------------------------
+3. ATURAN ACHIEVEMENT
+--------------------------------------------------------------------------------
+
+- Minimal 20-30 achievement.
+- Achievement tidak memengaruhi gameplay (cosmetic).
+- Achievement bisa di-reset di Settings > About.
+- Achievement lokalized (Indonesia / English).
+
+================================================================================
+🌐 SISTEM LOCALIZATION (WAJIB — DETAIL)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. BAHASA YANG DIDUKUNG
+--------------------------------------------------------------------------------
+
+- Indonesia (default)
+- English
+
+--------------------------------------------------------------------------------
+2. STRUKTUR FILE
+--------------------------------------------------------------------------------
+
+- translations/id.csv
+- translations/en.csv
+- Format CSV: key,id,en
+- Contoh:
+  menu_start, Mulai, Start
+  menu_continue, Lanjutkan, Continue
+  menu_settings, Pengaturan, Settings
+  menu_quit, Keluar, Quit
+
+--------------------------------------------------------------------------------
+3. CAKUPAN LOCALIZATION
+--------------------------------------------------------------------------------
+
+- Semua teks UI (menu, tombol, label, tooltip).
+- Semua dialog NPC.
+- Semua quest (judul, deskripsi, objectives).
+- Semua item (nama, deskripsi).
+- Semua achievement (nama, deskripsi).
+- Semua tutorial.
+- Semua notifikasi.
+- Semua error message (jika ada).
+
+--------------------------------------------------------------------------------
+4. ATURAN LOCALIZATION
+--------------------------------------------------------------------------------
+
+- Default bahasa: Indonesia.
+- Bisa diubah di Settings > Gameplay > Language.
+- Perubahan bahasa langsung apply (tidak perlu restart game).
+- Semua teks WAJIB pakai key (tidak hardcode di script).
+- Jangan pakai teks yang terlalu panjang (bisa terpotong di layar).
+- Jika ada teks yang belum diterjemahkan, fallback ke English.
+
+================================================================================
+📚 SISTEM TUTORIAL (WAJIB — DETAIL)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. TUTORIAL FLOW (5-10 LANGKAH PERTAMA)
+--------------------------------------------------------------------------------
+
+1. Selamat datang di Wildhearth (branding + landscape).
+2. Gerakan: "Gunakan WASD / joystick untuk bergerak."
+3. Interact: "Tekan E / tombol A untuk interact."
+4. Mining: "Pukul pohon dengan axe untuk dapat kayu."
+5. Inventory: "Tekan I / tombol Inventory untuk buka tas."
+6. Crafting: "Buka workbench, craft pickaxe kayu."
+7. Building: "Tekan B / tombol Build untuk bangun rumah."
+8. Farming: "Cangkul tanah, tanam bibit, siram."
+9. Cooking: "Masak makanan di oven untuk buff."
+10. Map: "Tekan M / tombol Map untuk lihat peta."
+
+--------------------------------------------------------------------------------
+2. TUTORIAL UI
+--------------------------------------------------------------------------------
+
+- Popup tutorial di tengah layar dengan teks + ikon + tombol "Lanjut".
+- Highlight elemen UI yang dimaksud (glow/arrow).
+- Bisa di-skip ("Lewati Tutorial").
+- Bisa diaktifkan lagi di Settings > Gameplay > Tutorial.
+- Tutorial lokalized (Indonesia / English).
+
+--------------------------------------------------------------------------------
+3. TUTORIAL CONTEXTUAL (OPSIONAL)
+--------------------------------------------------------------------------------
+
+- Tutorial muncul saat pemain pertama kali melakukan aksi tertentu
+  (misal: pertama kali buka inventory, pertama kali craft, pertama kali
+  masuk gua).
+- Bisa dimatikan di Settings > Gameplay > Contextual Tutorial.
+
+================================================================================
+📱 OPTIMASI ANDROID
+================================================================================
+
+1. Object pooling (chunk, entity, partikel, UI item).
+2. Simulasi bertingkat (LOD): entity jauh disederhanakan.
+3. Tick-based update: AI 2-5x/detik, tanaman/cuaca per menit game, gerakan
+   pemain per frame.
+4. Sprite atlas: gabungkan tekstur kecil, minimalkan draw call.
+5. Chunk radius kecil di HP low-end (2-3 chunk).
+6. Texture resolution bisa diturunkan di setting.
+7. Batching rendering: TileMap/Tilemap SetTilesBlock, 1 draw call per chunk.
+8. Simulasi abstrak area jauh.
+9. Hindari GC spike: jangan Instantiate/Destroy terus-menerus.
+10. Profiler aktif, target 30-60 FPS HP mid-end.
+11. Animasi dunia: frame rate rendah (4-8 FPS lingkungan, 8-12 FPS entity),
+    LOD untuk animasi jauh.
+12. Partikel: batasi jumlah partikel aktif.
+13. Audio: kompres audio, OGG untuk BGM, WAV untuk SFX pendek.
+14. Localization: muat hanya bahasa yang dipilih (jangan muat semua).
+15. Achievement: cek hanya saat aksi relevan (jangan cek tiap frame).
+
+Setting grafis (lihat tab Graphics).
+
+================================================================================
+🧩 STRUKTUR PROJECT (Godot 4.x)
+================================================================================
+
+```
+res://
+├── scenes/
+│   ├── splash.tscn
+│   ├── welcome.tscn (first launch)
+│   ├── main_menu.tscn
+│   ├── world.tscn
+│   ├── player.tscn
+│   ├── ui/ (hud, inventory, crafting, map, minimap, building, settings,
+│   │        pause_menu, tutorial, dialog, quest_log, shop, achievement,
+│   │        fishing_minigame)
+│   ├── ui/touch/ (joystick, tombol virtual)
+│   ├── ui/keyboard/ (hint keyboard)
+│   └── entities/ (animal, npc, enemy, boss, furnitur)
+├── scripts/
+│   ├── world/ (chunk_manager, world_generator, ruin_generator,
+│   │           biome_generator, ambient_animation, weather_system)
+│   ├── player/ (player, player_stats, player_inventory)
+│   ├── systems/ (crafting, farming, cooking, placement, save, map,
+│   │            entity_simulator, loot, building, time_sync, dialog,
+│   │            trading, audio_manager, fishing, quest, achievement,
+│   │            localization, tutorial, input_mode)
+│   ├── entities/ (animal, npc, enemy, boss)
+│   └── ui/ (inventory_ui, crafting_ui, map_ui, minimap_ui, building_ui,
+│           settings_ui, pause_menu_ui, tutorial_ui, dialog_ui, quest_ui,
+│           shop_ui, achievement_ui, fishing_ui, rotate_overlay_ui)
+├── data/
+│   ├── items/ (Resource .tres)
+│   ├── recipes/ (Resource .tres)
+│   ├── seeds/ (Resource .tres)
+│   ├── loot_tables/ (Resource .tres)
+│   ├── furnitures/ (Resource .tres)
+│   ├── buildings/ (Resource .tres, abad pertengahan)
+│   ├── fish/ (Resource .tres)
+│   ├── quests/ (Resource .tres)
+│   ├── achievements/ (Resource .tres)
+│   ├── dialog/ (Resource .tres)
+│   └── structures/ (prefab .tscn)
+├── assets/
+│   ├── sprites/ (tiles, items, entities, ui, furnitures, buildings,
+│   │            animations, ui/touch, ui/keyboard)
+│   ├── audio/ (sfx, bgm, ambient)
+│   ├── fonts/
+│   ├── splash/ (logo Wildhearth, © fr3velora)
+│   └── translations/ (id.csv, en.csv)
+├── backups/
+├── PROGRESS.txt
+├── PROJECT_INFO.txt
+├── CHECKPOINT.txt
+├── ERROR_LOG.txt
+└── project.godot
+```
+
+================================================================================
+✅ CHECKLIST FINAL
+================================================================================
+
+- [ ] Dunia infinite: chunk + procedural + seed deterministik
+- [ ] Reruntuhan 3 lapis generasi, semua abad pertengahan
+- [ ] Player: HP, stamina, hunger, energy, inventory, equipment, skill
+- [ ] Mining: pohon, batu, bijih, node respawn cooldown
+- [ ] Item lengkap (material, tools, weapon, armor, food, seed, placeable,
+      blueprint)
+- [ ] Rarity: common/uncommon/rare/epic/legendary + affix + pity timer
+- [ ] Crafting: resep data + 9 stasiun kerja
+- [ ] Farming: bibit, lahan, musim, air, cuaca, panen, bibit kembali
+- [ ] Cooking: rantai lengkap
+- [ ] Building: 3 layer + auto-tiling + cutaway + room detection + hybrid
+      placement + tool lengkap + furnitur abad pertengahan
+- [ ] Arsitektur abad pertengahan konsisten
+- [ ] Semua aset PNG sejalan dengan tema (tidak campur tema)
+- [ ] Map: cache per chunk + fog of war + marker
+- [ ] Minimap: real-time + ikon + arah gerak
+- [ ] Waypoint: koordinat rumah + kompas HUD
+- [ ] Discovery: bangunan muncul di peta setelah ditemukan
+- [ ] Entity: hewan liar, ternak, NPC, musuh, bos, LOD
+- [ ] Dialog system + quest + shop/trading
+- [ ] Fishing system: minigame + ikan per biome + loot table
+- [ ] Weather system: clear, cloudy, rain, storm, snow, fog, windy
+- [ ] Boss fight: golem kuno, raja mayat
+- [ ] Achievement: 20-30 achievement
+- [ ] Save/load: delta persistence, seed + perubahan, map cache PNG
+- [ ] UI: HUD, inventory, crafting, map, minimap, waypoint, building,
+      settings, pause_menu, tutorial, dialog, quest_log, shop, achievement,
+      fishing_minigame, rotate_overlay
+- [ ] Settings lengkap: Graphics, Audio, Gameplay, Controls, About
+- [ ] Branding Wildhearth + © fr3velora di splash, welcome, main menu,
+      pause menu, settings > about, save metadata
+- [ ] Waktu real-time: jam game = jam asli perangkat, zona waktu perangkat,
+      lighting dinamis, musim mengikuti bulan, offline progression
+- [ ] HUD jam & tanggal real-time
+- [ ] Setting mode waktu: Real-Time Sync / Scaled / Manual + musim asli
+      atau offset
+- [ ] Offline progression: tanaman, fermentasi, cooldown, produksi hewan,
+      musim
+- [ ] Orientasi: landscape wajib, overlay "Putar perangkat" jika portrait
+- [ ] Input mode: auto-detect touch vs keyboard, UI adaptif
+- [ ] First launch: layar "Selamat datang" + deteksi input mode
+- [ ] Settings > Controls: Input Mode, Touch Layout, Keyboard Bindings,
+      Hint Keyboard, Gamepad
+- [ ] Settings > Graphics: jarak pandang, radius chunk, kualitas tekstur
+- [ ] Settings > About: branding, versi, changelog, Reset First Launch,
+      Reset Tutorial
+- [ ] Animasi dunia: pohon bergoyang, rumput bergoyang, air beriak, ikan
+      berenang, obor berkedip, hewan berjalan, NPC berjalan
+- [ ] Animasi lanjutan: daun jatuh, salju, hujan, kabut rawa, kupu-kupu,
+      awan, asap cerobong, bendera berkibar, kunang-kunang, ikan melompat,
+      kodok melompat, air mancur, air terjun
+- [ ] Animasi entity: 4 arah walking, tool use, combat, ikan berenang,
+      burung terbang
+- [ ] Audio: SFX, BGM, ambient lengkap
+- [ ] Tutorial/onboarding: 5-10 langkah pertama
+- [ ] Localization: Indonesia / English
+- [ ] Optimasi Android: pooling, LOD, tick-based, sprite atlas, setting
+      grafis, animasi LOD
+- [ ] Build APK jalan di HP mid-end
+- [ ] Gaya visual Stardew Valley (top-down 3/4, outline gelap, palet hangat,
+      animasi 4 arah)
+- [ ] PROGRESS.txt selalu ada dan diperbarui tiap tahap
+- [ ] PROJECT_INFO.txt selalu ada dan diperbarui tiap tahap
+- [ ] CHECKPOINT.txt selalu ada dan diperbarui tiap backup
+- [ ] ERROR_LOG.txt selalu ada dan diperbarui tiap error
+- [ ] Backup dibuat setiap tahap selesai
+- [ ] Backup darurat dibuat jika AI terkena limit
+- [ ] Self-test dilakukan sebelum nyatakan tahap selesai
+- [ ] Tidak ada error sintaks, tidak crash, tampilan rapi
+- [ ] Semua aturan pencegahan error AI dipatuhi
+
+================================================================================
+🚀 INSTRUKSI AKHIR UNTUK AI
+================================================================================
+
+1. Baca PROJECT_INFO.txt, PROGRESS.txt, CHECKPOINT.txt, ERROR_LOG.txt di
+   awal (jika sudah ada).
+2. Baca section "SISTEM PENCEGAHAN ERROR AI" dan patuhi SEMUA aturannya.
+3. Kerjakan satu tahap per sesi. Jangan lanjut sebelum tahap selesai,
+   self-test lulus, dan tampilan rapi.
+4. Setelah selesai satu tahap:
+   - Update PROGRESS.txt
+   - Update PROJECT_INFO.txt
+   - Update CHECKPOINT.txt
+   - Update ERROR_LOG.txt (jika ada error)
+   - Buat backup tahap (backup_tahap_XX_YYYYMMDD_HHMMSS)
+   - Update MANIFEST.txt di dalam backup
+5. Jika tampilan berantakan atau belum jadi, tulis di ERROR_LOG.txt,
+   perbaiki dulu, jangan lanjut.
+6. Jika AI terkena limit di tengah tahap:
+   - Buat backup darurat (EMERGENCY)
+   - Tulis status di MANIFEST.txt dan PROJECT_INFO.txt
+   - Update CHECKPOINT.txt dengan entri darurat
+   - Update ERROR_LOG.txt dengan alasan berhenti
+7. Tulis semua kode dengan komentar bahasa Indonesia, nama variabel jelas,
+   dokumentasi singkat di tiap script.
+8. Jika sistem terlalu kompleks untuk satu script, pecah jadi beberapa.
+9. Gunakan aset pixel art Stardew-style (Sprout Lands / Cozy People / Ninja
+   Adventure / Tiny Swords untuk abad pertengahan).
+10. Jangan membuat pixel art generik — ikuti GAYA VISUAL.
+11. Semua bangunan harus abad pertengahan — ikuti ARSITEKTUR ABAD
+    PERTENGAHAN.
+12. Semua aset PNG harus sejalan dengan tema.
+13. Dunia harus punya animasi — ikuti ANIMASI DUNIA.
+14. Waktu real-time: gunakan API waktu perangkat. Handle DST, zona waktu
+    berubah, offline progression.
+15. Orientasi landscape wajib. Portrait tidak didukung. Overlay "Putar
+    perangkat" jika portrait.
+16. Input mode: auto-detect touch vs keyboard. UI adaptif.
+17. Branding Wildhearth + © fr3velora wajib di splash, welcome, main menu,
+    pause menu, settings > about, save metadata.
+18. Settings lengkap: Graphics, Audio, Gameplay, Controls, About.
+19. Audio lengkap: SFX, BGM, ambient.
+20. Fishing system: minigame + ikan per biome + loot table.
+21. Quest system: dialog, quest, shop/trading.
+22. Weather system: clear, cloudy, rain, storm, snow, fog, windy.
+23. Boss fight: golem kuno, raja mayat.
+24. Achievement: 20-30 achievement.
+25. Localization: Indonesia / English.
+26. Tutorial: 5-10 langkah pertama.
+27. Jangan mengarang API. Jangan merusak yang sudah ada. Self-test sebelum
+    nyatakan selesai.
+28. Jika ragu, TANYA. Jangan menebak.
+29. Jika error tidak bisa diperbaiki dalam 3 percobaan, berhenti dan lapor.
+30. Backup adalah prioritas — lebih baik backup dulu daripada lanjut kerja.
+
+MULAI DARI TAHAP 1. SELAMAT BEKERJA!

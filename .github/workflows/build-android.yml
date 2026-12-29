@@ -25,8 +25,26 @@ jobs:
       - name: Make sure unzip is available
         run: which unzip || (apt-get update && apt-get install -y unzip)
 
-      - name: Extract project from app.zip
-        run: unzip -o app.zip -d .
+      # Jalan cuma sekali: selama app.zip masih ada di repo, extract isinya
+      # ke root project, lalu commit hasil extract-nya dan hapus app.zip.
+      # Kalau app.zip sudah tidak ada (sudah pernah di-extract sebelumnya),
+      # step ini dilewati.
+      - name: Extract app.zip into the repo (one-time) and remove it
+        run: |
+          if [ -f app.zip ]; then
+            echo "app.zip ditemukan, meng-extract ke repo..."
+            unzip -o app.zip -d .
+            rm -f app.zip
+
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore: extract project from app.zip" || echo "Tidak ada perubahan untuk di-commit"
+            git push
+          else
+            echo "app.zip tidak ditemukan, lewati (project sudah dalam bentuk extracted)."
+          fi
 
       - name: Move export templates to the path Godot expects
         run: |

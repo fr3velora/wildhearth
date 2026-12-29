@@ -25,17 +25,12 @@ jobs:
       - name: Make sure unzip is available
         run: which unzip || (apt-get update && apt-get install -y unzip)
 
-      # Jalan cuma sekali: selama app.zip masih ada di repo, extract isinya
-      # ke root project, lalu commit hasil extract-nya dan hapus app.zip.
-      # Kalau app.zip sudah tidak ada (sudah pernah di-extract sebelumnya),
-      # step ini dilewati.
       - name: Extract app.zip into the repo (one-time) and remove it
         run: |
           if [ -f app.zip ]; then
             echo "app.zip ditemukan, meng-extract ke repo..."
             unzip -o app.zip -d .
             rm -f app.zip
-
             git config --global --add safe.directory "$GITHUB_WORKSPACE"
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -50,6 +45,13 @@ jobs:
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates
           mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+
+      - name: Detect Java and export JAVA_HOME for Godot
+        run: |
+          JAVA_BIN=$(readlink -f "$(which java)")
+          DETECTED_JAVA_HOME=$(dirname "$(dirname "$JAVA_BIN")")
+          echo "Detected JAVA_HOME=$DETECTED_JAVA_HOME"
+          echo "JAVA_HOME=$DETECTED_JAVA_HOME" >> "$GITHUB_ENV"
 
       - name: Generate a debug keystore
         run: |

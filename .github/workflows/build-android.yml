@@ -1,0 +1,67 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export-android:
+    name: Export Android (debug)
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Make sure unzip is available
+        run: which unzip || (apt-get update && apt-get install -y unzip)
+
+      - name: Extract project from app.zip
+        run: unzip -o app.zip -d .
+
+      - name: Generate a debug keystore
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Point the export preset at the keystore
+        run: |
+          sed -i 's#keystore/debug=""#keystore/debug="debug.keystore"#' export_presets.cfg
+          sed -i 's#keystore/debug_user=""#keystore/debug_user="androiddebugkey"#' export_presets.cfg
+          sed -i 's#keystore/debug_password=""#keystore/debug_password="android"#' export_presets.cfg
+
+      - name: Create output folder
+        run: mkdir -v -p build/android
+
+      - name: Import project resources
+        run: godot --headless --verbose --import
+
+      - name: Export debug APK
+        run: godot --headless --verbose --export-debug "Android" build/android/Wildhearth.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wildhearth-debug-apk
+          path: build/android/Wildhearth.apk
+
+      - name: Read version from project.godot
+        id: version
+        run: |
+          VERSION=$(grep -oP 'config/version="\K[^"]+' project.godot)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release with the APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}-build${{ github.run_number }}
+          name: Wildhearth v${{ steps.version.outputs.version }} (build ${{ github.run_number }})
+          files: build/android/Wildhearth.apk
